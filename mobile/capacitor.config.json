@@ -1,0 +1,12 @@
+{
+  "appId": "com.streethustlegang.app",
+  "appName": "Street Hustle Gang",
+  "webDir": "www",
+  "backgroundColor": "#05060d",
+  "android": { "backgroundColor": "#05060d" },
+  "ios": { "backgroundColor": "#05060d", "contentInset": "never" },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 1200, "backgroundColor": "#05060d", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true, "style": "DARK" }
+  }
+}
