@@ -16,7 +16,8 @@
     "@capacitor/ios": "^9.0.0",
     "@capacitor/splash-screen": "^9.0.0",
     "@capacitor/status-bar": "^9.0.0",
-    "three": "0.128.0"
+    "three": "0.128.0",
+    "three170": "npm:three@^0.170.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

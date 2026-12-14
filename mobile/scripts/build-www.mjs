@@ -1,6 +1,6 @@
 // Builds mobile/www (what the Android and iOS apps load) from ../site (the website).
 // The website files are never changed. The app copy gets these tweaks:
-//   - three.js is bundled locally instead of loaded from cdnjs (works offline, no CDN outage risk)
+//   - three.js is bundled locally instead of loaded from cdnjs/jsDelivr (works offline, no CDN outage risk)
 //   - no service worker, no "Get the app" install button, no Netlify RUM script
 //   - no web ad pixels (Meta/TikTok/GA would need Apple's tracking prompt; add native SDKs later if wanted)
 //   - Cash Shop hidden unless APP_SHOP=1 (store rules: in-game currency must use Apple/Google billing)
@@ -59,7 +59,19 @@ patch('index.html', [
   ["url='/boxing/?'+q", "url='boxing/index.html?'+q"],
   [RUM, ''],
 ]);
-patch('boxing/index.html', [[RUM, '']]);
+// Boxing loads three.js r170 from jsDelivr: bundle it so the fight works offline and without the CDN.
+const t170 = join(root, 'node_modules', 'three170');
+if (!existsSync(t170)) throw new Error('three170 missing: run npm install in mobile/ first');
+const lib170 = join(www, 'boxing', 'lib');
+mkdirSync(join(lib170, 'jsm', 'loaders'), { recursive: true });
+cpSync(join(t170, 'build', 'three.module.js'), join(lib170, 'three.module.js'));
+cpSync(join(t170, 'examples', 'jsm', 'loaders', 'GLTFLoader.js'), join(lib170, 'jsm', 'loaders', 'GLTFLoader.js'));
+for (const d of ['environments', 'utils', 'postprocessing', 'shaders']) cpSync(join(t170, 'examples', 'jsm', d), join(lib170, 'jsm', d), { recursive: true });
+patch('boxing/index.html', [
+  [RUM, ''],
+  ['"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"',
+   '"three":"./lib/three.module.js","three/addons/":"./lib/jsm/"'],
+]);
 patch('pinks/index.html', [[RUM, '']]);
 
 console.log(`www built from ../site (Cash Shop ${SHOW_SHOP ? 'shown' : 'hidden'})`);
