@@ -57,6 +57,9 @@ patch('index.html', [
   // Capacitor's local server doesn't map folders to index.html, so point the boss games at the file
   ["url='/pinks/?'+q", "url='pinks/index.html?'+q"],
   ["url='/boxing/?'+q", "url='boxing/index.html?'+q"],
+  // PINKS (pinks/game.js, pinks/three.module.js) is missing from the repo and the live site,
+  // so drag-race boss fights use the game's built-in drag race until those files are restored.
+  ['function chStart(p){const t=chTurf(p.id);if(t&&!p.legacy){', "function chStart(p){const t=chTurf(p.id);if(t&&!p.legacy&&p.type!=='drag'){"],
   [RUM, ''],
 ]);
 patch('boxing/index.html', [[RUM, '']]);
