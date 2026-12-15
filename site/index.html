@@ -7606,7 +7606,7 @@ function dealCheck(){let best=null,bd=8.5;for(const c of customers){const d=dist
 function showDeal(){const c=curDeal;const have=S.inv[c.p.id];const ct=turfAt(c.x,c.z);$('dtitle').textContent=(c.king?'👑 KINGPIN · weight only · ':c.big?'💰 BIG ORDER · ':'')+c.s.type+' buyer'+(ct&&ownedTurf(ct.id)?' · your turf +25%':'')+(inHZ(c.x,c.z)?' · THE PIT ×2':'');
  $('dtext').innerHTML=`Wants <span style="color:${c.p.color}">${c.qty}× ${c.p.name}</span> · pays <em>$${payout(c).toLocaleString()}</em>`;
  const ok=have>=c.qty;$('dsell').disabled=!ok;$('dsell').textContent=ok?'SELL':(c.king?`NEEDS ${c.qty}+ · YOU HAVE ${have|0}`:have?`NEED ${c.qty-have} MORE`:`NO ${c.p.name.toUpperCase()}`);
- $('deal').classList.remove('hidden');}
+ $('deal').classList.remove('hidden');if(NARR)NARR.say($('dtitle').textContent+'. '+$('dtext').innerHTML+(ok?'':'. '+$('dsell').textContent),'deal');}
 const payout=c=>{let v=c.price*escPay();if(S.eq.model===6)v*=DREAM[6].pay;if(S.eq.crew===2)v*=1.15;if(inHZ(c.x,c.z))v*=2;const t=turfAt(c.x,c.z);if(t&&ownedTurf(t.id))v*=1.25;return Math.round(v/5)*5;};
 function doSell(){const c=curDeal;if(!c||S.inv[c.p.id]<c.qty)return;const pay=chDealPay(payout(c),c);S.inv[c.p.id]-=c.qty;
  if(!c.king){if(S.runIn==null)S.runIn=RUN_EVERY[0]+((rnd()*(RUN_EVERY[1]-RUN_EVERY[0]+1))|0);if(--S.runIn<=0){S.runIn=RUN_EVERY[0]+((rnd()*(RUN_EVERY[1]-RUN_EVERY[0]+1))|0);startRunner(c,pay);return;}}S.cash+=pay;S.earned+=pay;S.deals++;escDeal();
@@ -7862,7 +7862,7 @@ function updateCops(dt,t){const st=stats();const mt=turfAt(car.x,car.z),myTurf=!
  const showB=bustT>0.05;$('bustbar').classList.toggle('hidden',!showB);$('bustlbl').classList.toggle('hidden',!showB);$('bustfill').style.width=(bustT/2.4*100)+'%';}
 function busted(){bzBusted();paused=true;$('bustH').textContent='BUSTED';bustT=0;const lost=Math.floor(S.cash*.15);const prod=invTotal();S.cash-=lost;for(const k in S.inv)S.inv[k]=0;heat=0;
  cops.slice().forEach(removeCop);curDeal=null;$('deal').classList.add('hidden');$('bustbar').classList.add('hidden');$('bustlbl').classList.add('hidden');
- $('bustText').textContent=`Cops took ${prod} unit${prod===1?'':'s'} of product and $${lost.toLocaleString()} in cash.`;$('bust').classList.remove('hidden');car.speed=0;save();beep(180,.6,'sawtooth',.1);}
+ $('bustText').textContent=`Cops took ${prod} unit${prod===1?'':'s'} of product and $${lost.toLocaleString()} in cash.`;$('bust').classList.remove('hidden');if(NARR)NARR.say('Busted. '+$('bustText').textContent,'bust');car.speed=0;save();beep(180,.6,'sawtooth',.1);}
 $('bustBtn').addEventListener('click',()=>{$('bust').classList.add('hidden');paused=false;});
 
 /* ================= GANG RIDES (rival gangs drive cars in their color, chase/block/shoot on their turf) ================= */
@@ -8216,7 +8216,137 @@ function shopClick(k,v){if(S.eq[k]===v)return;if(k==='gcol'){const tk=gcolTaken(
 
 /* ================= HUD ================= */
 let toastT=null;
-function toast(msg,color){const t=$('toast');t.textContent=msg;t.style.color=color||'#fff';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);}
+function toast(msg,color){const t=$('toast');t.textContent=msg;if(NARR)NARR.say(msg,'ev');t.style.color=color||'#fff';t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),1800);}
+/* ================= NARRATOR (voice-over for tutorial, GPS directions, game events) + HOW TO PLAY ================= */
+var NARR=(function(){
+ const SS=window.speechSynthesis,K='sh_narr',ok=!!SS&&typeof SpeechSynthesisUtterance!=='undefined';
+ const D={on:true,tut:true,gps:true,ev:true,deal:true,style:'street',voice:'',rate:1,vol:1};
+ const o=Object.assign({},D);try{Object.assign(o,JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){}
+ const STY={street:{p:.9,r:1.04,n:'STREET'},classic:{p:1,r:1,n:'CLASSIC'},deep:{p:.7,r:.94,n:'DEEP'},hype:{p:1.2,r:1.12,n:'HYPE'}};
+ const YO={street:['Yo, ','Aye, ','Look, '],hype:["Let's go! ",'Ayy! ','Big moves! ']};
+ let voices=[],seen={},busy=0,cur=null,lastTut='',gps={k:'',t:0,dir:'',near:false};
+ function store(){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
+ function loadV(){if(!ok)return;voices=SS.getVoices().filter(v=>/^en/i.test(v.lang));fillV();}
+ function clean(s){return String(s||'').replace(/<[^>]+>/g,' ').replace(/&amp;/g,' and ').replace(/&[a-z#0-9]+;/gi,' ')
+  .replace(/N₂O/g,'nitrous').replace(/×\s*2\b/g,' double').replace(/(\d+)\s*×/g,'$1 times').replace(/\b(\d+)s\b/g,'$1 seconds').replace(/\$([\d,]+)/g,(m,n)=>n.replace(/,/g,'')+' dollars')
+  .replace(/(\d+)\s*m\b/g,'$1 meters').replace(/\b([A-Z])([A-Z']{3,})\b/g,(m,a,b)=>a+b.toLowerCase())
+  .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}\u{FE0F}\u{200D}]/gu,' ')
+  .replace(/[·•|]/g,', ').replace(/\s+/g,' ').replace(/\s+([,.!?])/g,'$1').replace(/(,\s*){2,}/g,', ').replace(/^[,\s]+|[,\s]+$/g,'').trim();}
+ const PRI={manual:4,tut:3,bust:3,gps:2,ev:1,deal:1};
+ function say(txt,kind){kind=kind||'ev';if(!ok)return;if(kind!=='manual'&&(!o.on||(kind==='bust'?!o.ev:!o[kind])))return;if(document.hidden)return;
+  let t=clean(txt);if(!t)return;const now=performance.now(),p=PRI[kind]||1;
+  if(kind!=='manual'&&kind!=='tut'){if(seen[t]&&now-seen[t]<6000)return;seen[t]=now;}
+  if(SS.speaking||SS.pending){if(p<busy)return;if(p>busy||p>=3)SS.cancel();else if(SS.pending)return;}
+  if(kind==='ev'&&YO[o.style]&&Math.random()<.3)t=YO[o.style][(Math.random()*3)|0]+t;
+  const st=STY[o.style]||STY.street,u=new SpeechSynthesisUtterance(t);
+  const v=voices.find(x=>x.voiceURI===o.voice);if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-US';
+  u.rate=Math.max(.5,Math.min(2,o.rate*st.r));u.pitch=st.p;u.volume=o.vol;
+  u.onstart=()=>{busy=p;cur=u;};u.onend=u.onerror=()=>{if(cur===u){busy=0;cur=null;}};busy=p;SS.speak(u);}
+ function stop(){if(ok){SS.cancel();busy=0;}}
+ function tut(msg){if(msg===lastTut)return;lastTut=msg;say(msg,'tut');}
+ /* GPS: reads whichever on-screen arrow is showing (tutorial, raid/harbor GPS, business) and calls out where it is */
+ const ARROWS=[['tutArrow','tutArr','tutLbl'],['raidArrow','raArr','raTxt'],['bzArrow','bzArr','bzTxt']];
+ function gpsTick(){if(!ok||!o.on||!o.gps||!running||paused||panelMode||document.hidden)return;
+  let a=null;for(const r of ARROWS){const w=document.getElementById(r[0]);if(w&&!w.classList.contains('hidden')){a=r;break;}}
+  if(!a){gps.k='';return;}
+  const lbl=(document.getElementById(a[2]).textContent||''),m=lbl.match(/(\d+)\s*m\b/),tr=(document.getElementById(a[1]).style.transform||'').match(/rotate\((-?[\d.e-]+)rad\)/);
+  if(!tr)return;let ang=+tr[1];ang=Math.atan2(Math.sin(ang),Math.cos(ang));
+  const name=lbl.replace(/[·]\s*\d+\s*m\b.*$/,'').replace(/[·]\s*$/,'').trim(),d=m?+m[1]:0;
+  const dir=Math.abs(ang)<.3?'straight ahead':Math.abs(ang)>2.4?'behind you, turn around':ang>0?(ang>1.2?'hard right':'on your right'):(ang<-1.2?'hard left':'on your left');
+  const now=performance.now(),key=a[0]+'|'+name;
+  const dd=d>300?Math.round(d/50)*50:d>60?Math.round(d/10)*10:d;
+  if(key!==gps.k){gps={k:key,t:now,dir,near:false};say(`${name}, ${dd} meters, ${dir}.`,'gps');return;}
+  if(m&&d<25&&!gps.near){gps.near=true;gps.t=now;say(`${name}, right here. Pull up and stop.`,'gps');return;}
+  if(d>=25&&((dir!==gps.dir&&now-gps.t>5000)||now-gps.t>16000)){gps.t=now;gps.dir=dir;gps.near=false;say(`${dd} meters, ${dir}.`,'gps');}}
+ setInterval(gpsTick,1000);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
+ /* iOS/Safari only allow speech after a tap: prime the voice on the first touch */
+ const prime=()=>{if(!ok)return;try{SS.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u);}catch(e){}document.removeEventListener('pointerdown',prime,true);};
+ document.addEventListener('pointerdown',prime,true);
+ /* ---------- UI ---------- */
+ const css=document.createElement('style');css.textContent=`#narrBtn{position:absolute;pointer-events:auto;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(10,12,26,.6);color:#fff;font-size:16px;padding:0}
+#narrBtn.off{opacity:.45}
+.narr .nrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;margin:6px 0;border-radius:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);text-align:left}
+.narr .nrow b{display:block;font-size:14px;color:#fff}.narr .nrow small{display:block;font-size:11px;color:#9aa6c8;margin-top:2px}
+.narr .ntog{min-width:62px;padding:8px 10px;border-radius:18px;border:0;font-weight:900;font-size:12px;letter-spacing:1px;background:#333a52;color:#9aa6c8}
+.narr .ntog.on{background:#39ff14;color:#04210a}
+.narr .nchips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}.narr .nchip{padding:7px 10px;border-radius:16px;border:1px solid rgba(255,255,255,.18);background:none;color:#cfd6ee;font-weight:800;font-size:11px}
+.narr .nchip.on{background:#ffd27a;color:#2a1b00;border-color:#ffd27a}
+.narr select,.narr input[type=range]{max-width:55%;width:55%}.narr select{background:#151a2e;color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:7px;font-size:12px}
+.narr .nbtns{display:flex;gap:8px;margin-top:12px}.narr .nbtns button{flex:1;padding:12px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-weight:900;font-size:12px;letter-spacing:1px}
+.narr.off .dep{opacity:.4;pointer-events:none}
+#narrOv,#howOv{background:#05060f}
+.how{text-align:left!important}.how h1,.how .sub{text-align:center}.how h3{color:#39ff14;font-size:14px;letter-spacing:2px;margin:16px 0 6px}.how ol,.how ul{padding-left:20px;margin:0}.how li{margin:6px 0;font-size:13px;line-height:1.4;color:#dfe5f7}
+.how .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px;color:#dfe5f7}.how .ctl b{color:#ffd27a}`;document.head.appendChild(css);
+ const ov=document.createElement('div');ov.id='narrOv';ov.className='overlay hidden';ov.style.zIndex='35';
+ ov.innerHTML=`<div class="tcard narr"><h1 style="font-size:40px">🎙 NAR<span>RATOR</span></h1><p class="sub">A voice that walks you through the game and calls out directions.</p>
+ ${ok?'':'<p class="sub" style="color:#ff8a9a">Your browser does not support a voice narrator. Try Safari or Chrome.</p>'}
+ <div class="nrow"><div><b>Narrator</b><small>Turn the voice on or off</small></div><button class="ntog" data-o="on"></button></div>
+ <div class="dep">
+ <div class="nrow"><div><b>Tutorial &amp; tips</b><small>Reads each tutorial step out loud</small></div><button class="ntog" data-o="tut"></button></div>
+ <div class="nrow"><div><b>GPS directions</b><small>Calls out distance and turns to your arrow target</small></div><button class="ntog" data-o="gps"></button></div>
+ <div class="nrow"><div><b>Game events</b><small>Cops, raids, busts, cash and alerts</small></div><button class="ntog" data-o="ev"></button></div>
+ <div class="nrow"><div><b>Buyer offers</b><small>Says what a buyer wants and pays</small></div><button class="ntog" data-o="deal"></button></div>
+ <div class="nrow"><div><b>Voice style</b></div><div class="nchips" id="narrSty">${Object.keys(STY).map(k=>`<button class="nchip" data-s="${k}">${STY[k].n}</button>`).join('')}</div></div>
+ <div class="nrow"><div><b>Voice</b></div><select id="narrVoice"></select></div>
+ <div class="nrow"><div><b>Speed</b></div><input type="range" id="narrRate" min="0.6" max="1.6" step="0.1"></div>
+ <div class="nrow"><div><b>Volume</b></div><input type="range" id="narrVol" min="0" max="1" step="0.1"></div>
+ </div>
+ <div class="nbtns"><button id="narrTest">🔊 TEST</button><button id="narrHow">📖 HOW TO PLAY</button></div>
+ <button id="narrDone" class="big" style="margin-top:12px">DONE</button></div>`;
+ document.body.appendChild(ov);
+ const how=document.createElement('div');how.id='howOv';how.className='overlay hidden';how.style.zIndex='36';
+ const titleList=(document.querySelector('#title .tcard ul')||{}).innerHTML||'';
+ how.innerHTML=`<div class="tcard how"><h1 style="font-size:36px">HOW TO <span>PLAY</span></h1><p class="sub">Your first run, step by step.</p>
+ <h3>GET STARTED</h3><ol id="howSteps">
+ <li>Follow the green arrow to the <b>Stash House</b> (green ring) and stop inside it.</li>
+ <li>Buy product. <b>Green</b> is cheap and every buyer wants it.</li>
+ <li>Tap <b>DRIVE</b> and look for buyers: the <b>floating diamonds</b>. The diamond color shows what they want.</li>
+ <li>Stop right next to a buyer whose color matches, then tap <b>SELL</b>. Wrong product? Tap <b>PASS</b>.</li>
+ <li>Spend your cash at the <b>Garage</b> (blue ring) for speed and looks, and the <b>Armory</b> (red ring) for weapons.</li>
+ <li>Selling raises your <b>heat</b>. Outrun the cops or hide in a <b>purple Hideout</b> ring for 3 seconds.</li>
+ <li>When you're ready, take over <b>gang turf</b>, hire <b>CREW</b>, buy a boat at the <b>Harbor Dock</b>, and do daily <b>JOBS</b> for Rep.</li></ol>
+ <h3>CONTROLS</h3><div class="ctl"><b>GAS / BRAKE</b><span>Drive and reverse</span><b>◀ ▶</b><span>Steer</span><b>N₂O</b><span>Nitro boost</span><b>FIRE</b><span>Shoot your weapon</span><b>HOP</b><span>Shows up when you can hop</span><b>Minimap</b><span>Tap it for GPS to the Harbor Dock</span><b>🎙</b><span>Narrator settings</span><b>Keyboard</b><span>WASD / arrows, Shift = N₂O, Space = e-brake, F = fire, E = sell, Q = pass</span><b>Controller</b><span>PlayStation and Xbox controllers work too</span></div>
+ <h3>THE CITY</h3><ul id="howCity">${titleList}</ul>
+ <div class="nbtns" style="display:flex;gap:8px;margin-top:14px"><button id="howRead" class="ntog on" style="flex:1;padding:12px">🔊 READ IT TO ME</button><button id="howStop" class="ntog" style="flex:1;padding:12px">⏹ STOP</button></div>
+ <button id="howDone" class="big" style="margin-top:12px">GOT IT</button></div>`;
+ document.body.appendChild(how);const kb=how.querySelector('#kbhelp');if(kb)kb.remove();
+ const hb=document.createElement('button');hb.id='narrBtn';hb.setAttribute('aria-label','Narrator');hb.textContent='🎙';
+ const hud=document.getElementById('hud');if(hud)hud.appendChild(hb);
+ function place(){const q=document.getElementById('qBtn');if(!q||!q.offsetParent)return;const r=q.getBoundingClientRect(),hr=hud.getBoundingClientRect();
+  hb.style.top=(r.top-hr.top+(r.height-38)/2)+'px';hb.style.right=(hr.right-r.left+6)+'px';hb.style.width=hb.style.height=Math.round(r.height)+'px';}
+ addEventListener('resize',()=>setTimeout(place,60));setTimeout(place,300);setInterval(place,3000);
+ const tb=document.getElementById('newBtn');
+ if(tb){const h2=document.createElement('button');h2.id='howBtn';h2.className='link';h2.style.cssText='color:#ffd27a;font-weight:800;letter-spacing:1px';h2.textContent='📖 HOW TO PLAY';
+  const n2=document.createElement('button');n2.id='narrBtn2';n2.className='link';n2.style.cssText='color:#9eefff;font-weight:800;letter-spacing:1px;margin-left:14px';
+  tb.parentNode.insertBefore(h2,tb);tb.parentNode.insertBefore(n2,tb);tb.parentNode.insertBefore(document.createElement('br'),tb);}
+ function fillV(){const s=document.getElementById('narrVoice');if(!s)return;s.innerHTML='<option value="">Default voice</option>'+voices.map(v=>`<option value="${v.voiceURI.replace(/"/g,'&quot;')}">${v.name.replace(/</g,'')} (${v.lang})</option>`).join('');s.value=o.voice;if(s.value!==o.voice)s.value='';}
+ function sync(){ov.querySelectorAll('.ntog').forEach(b=>{const v=!!o[b.dataset.o];b.classList.toggle('on',v);b.textContent=v?'ON':'OFF';});
+  ov.querySelector('.narr').classList.toggle('off',!o.on);ov.querySelectorAll('.nchip').forEach(b=>b.classList.toggle('on',b.dataset.s===o.style));
+  document.getElementById('narrRate').value=o.rate;document.getElementById('narrVol').value=o.vol;
+  hb.classList.toggle('off',!o.on);const n2=document.getElementById('narrBtn2');if(n2)n2.textContent='🎙 NARRATOR: '+(o.on?'ON':'OFF');}
+ let held=false;
+ function open(el){if(running&&!paused&&!held){paused=true;held=true;}el.classList.remove('hidden');}
+ function close(el){el.classList.add('hidden');if(held&&ov.classList.contains('hidden')&&how.classList.contains('hidden')){held=false;paused=false;}}
+ ov.addEventListener('click',e=>{const b=e.target.closest('.ntog');if(b){o[b.dataset.o]=!o[b.dataset.o];if(!o.on)stop();store();sync();if(b.dataset.o==='on'&&o.on)say('Narrator on.','manual');return;}
+  const c=e.target.closest('.nchip');if(c){o.style=c.dataset.s;store();sync();say('Voice style, '+STY[o.style].n.toLowerCase()+'.','manual');}});
+ document.getElementById('narrVoice').addEventListener('change',e=>{o.voice=e.target.value;store();say('This is my voice.','manual');});
+ document.getElementById('narrRate').addEventListener('change',e=>{o.rate=+e.target.value;store();say('Speed set.','manual');});
+ document.getElementById('narrVol').addEventListener('change',e=>{o.vol=+e.target.value;store();say('Volume set.','manual');});
+ document.getElementById('narrTest').addEventListener('click',()=>say('Welcome to Street Hustle Gang. Stash house, 120 meters, on your right.','manual'));
+ document.getElementById('narrHow').addEventListener('click',()=>{ov.classList.add('hidden');open(how);});
+ document.getElementById('narrDone').addEventListener('click',()=>close(ov));
+ hb.addEventListener('click',e=>{e.stopPropagation();sync();open(ov);});
+ document.getElementById('howBtn')&&document.getElementById('howBtn').addEventListener('click',()=>open(how));
+ document.getElementById('narrBtn2')&&document.getElementById('narrBtn2').addEventListener('click',()=>{sync();open(ov);});
+ document.getElementById('howRead').addEventListener('click',()=>{stop();const txt='How to play. '+[...how.querySelectorAll('#howSteps li')].map((l,i)=>`Step ${i+1}. ${l.innerHTML}`).join(' ')+' The city. '+[...how.querySelectorAll('#howCity li')].map(l=>l.innerHTML).join(' ');
+  const parts=clean(txt).match(/[^.!?]+[.!?]*/g)||[];if(!ok)return;parts.forEach(s=>{const st=STY[o.style]||STY.street,u=new SpeechSynthesisUtterance(s.trim());const v=voices.find(x=>x.voiceURI===o.voice);if(v)u.voice=v;u.rate=o.rate*st.r;u.pitch=st.p;u.volume=o.vol;SS.speak(u);});busy=4;});
+ document.getElementById('howStop').addEventListener('click',stop);
+ document.getElementById('howDone').addEventListener('click',()=>{stop();close(how);});
+ if(ok){loadV();SS.addEventListener?SS.addEventListener('voiceschanged',loadV):(SS.onvoiceschanged=loadV);}
+ sync();
+ return {say,tut,stop,opts:o};
+})();
 let hudT=0;
 function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;const st=stats(),$=$h;
  $('cash').textContent='$'+S.cash.toLocaleString();
@@ -8273,7 +8403,7 @@ function tutQty(p,q){if(!tutOn())return q;const h=S.inv[p.id]|0;return h>0?Math.
 var tutEnd=0;
 function tutDone(){S.tut=9;save();tutEnd=performance.now()+7000;const g=id=>document.getElementById(id);
  g('tutStep').textContent='🔥 FIRST SALE · TUTORIAL COMPLETE';g('tutMsg').innerHTML='That\'s the hustle — buy low at the Stash House, sell to buyers. Stack cash for the <b>Garage</b> (speed, looks), <b>Gun Shop</b> and <b>turf</b>. Alleys pay more · bus stops bring heat.';
- g('tutSkip').style.display='none';g('tutBox').classList.remove('inpanel');g('tutBox').classList.remove('hidden');g('tutArrow').classList.add('hidden');}
+ if(NARR)NARR.say('First sale! Tutorial complete. '+g('tutMsg').innerHTML,'tut');g('tutSkip').style.display='none';g('tutBox').classList.remove('inpanel');g('tutBox').classList.remove('hidden');g('tutArrow').classList.add('hidden');}
 document.getElementById('tutSkip').addEventListener('click',()=>{S.tut=9;save();document.getElementById('tutBox').classList.add('hidden');document.getElementById('tutArrow').classList.add('hidden');toast('Tutorial skipped · Stash House = buy · buyers = sell','#39ff14');});
 function tutTick(t){const g=id=>document.getElementById(id),box=g('tutBox'),ar=g('tutArrow');
  if(S&&S.tut>=9){ar.classList.add('hidden');if(tutEnd&&performance.now()<tutEnd){box.classList.toggle('dim',g('toast').classList.contains('show'));return;}box.classList.add('hidden');return;}
@@ -8290,7 +8420,7 @@ function tutTick(t){const g=id=>document.getElementById(id),box=g('tutBox'),ar=g
   if(curDeal)msg='This buyer wants something else — tap <b>PASS</b> and follow the arrow.';
   else if(best){tg=best;lbl='💵 BUYER · '+best.p.name.toUpperCase();msg='Follow the arrow to a buyer whose <b>diamond color</b> matches your product, then <b>stop next to them</b>.';}
   else msg='Cruise the streets — a buyer for your product will pop up soon (floating diamonds).';}
- g('tutStep').textContent=`TUTORIAL · STEP ${step}/4`;if(g('tutMsg').innerHTML!==msg)g('tutMsg').innerHTML=msg;g('tutSkip').style.display='';
+ g('tutStep').textContent=`TUTORIAL · STEP ${step}/4`;if(g('tutMsg').innerHTML!==msg)g('tutMsg').innerHTML=msg;if(NARR)NARR.tut(msg);g('tutSkip').style.display='';
  box.classList.toggle('inpanel',!!panelMode);box.classList.toggle('dim',!panelMode&&g('toast').classList.contains('show'));box.classList.remove('hidden');
  const raidShown=!g('raidArrow').classList.contains('hidden');
  if(tg&&!panelMode&&!raidShown&&dist(car,tg)>7){const rel=wrapA(Math.atan2(tg.x-car.x,tg.z-car.z)-car.heading);g('tutArr').style.transform=`rotate(${-rel}rad) scale(${1+Math.sin(t/150)*.08})`;g('tutLbl').textContent=`${lbl} · ${Math.round(dist(car,tg))}m`;ar.classList.remove('hidden');}
