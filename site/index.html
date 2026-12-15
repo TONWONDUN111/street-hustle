@@ -8233,7 +8233,8 @@ var NARR=(function(){
   .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}\u{FE0F}\u{200D}]/gu,' ')
   .replace(/[·•|]/g,', ').replace(/\s+/g,' ').replace(/\s+([,.!?])/g,'$1').replace(/(,\s*){2,}/g,', ').replace(/^[,\s]+|[,\s]+$/g,'').trim();}
  const PRI={manual:4,tut:3,bust:3,gps:2,ev:1,deal:1};
- function say(txt,kind){kind=kind||'ev';if(!ok)return;if(kind!=='manual'&&(!o.on||(kind==='bust'?!o.ev:!o[kind])))return;if(document.hidden)return;
+ function say(txt,kind){try{say0(txt,kind);}catch(e){}}
+ function say0(txt,kind){kind=kind||'ev';if(!ok)return;if(kind!=='manual'&&(!o.on||(kind==='bust'?!o.ev:!o[kind])))return;if(document.hidden)return;
   let t=clean(txt);if(!t)return;const now=performance.now(),p=PRI[kind]||1;
   if(kind!=='manual'&&kind!=='tut'){if(seen[t]&&now-seen[t]<6000)return;seen[t]=now;}
   if(SS.speaking||SS.pending){if(p<busy)return;if(p>busy||p>=3)SS.cancel();else if(SS.pending)return;}
@@ -8258,7 +8259,7 @@ var NARR=(function(){
   if(key!==gps.k){gps={k:key,t:now,dir,near:false};say(`${name}, ${dd} meters, ${dir}.`,'gps');return;}
   if(m&&d<25&&!gps.near){gps.near=true;gps.t=now;say(`${name}, right here. Pull up and stop.`,'gps');return;}
   if(d>=25&&((dir!==gps.dir&&now-gps.t>5000)||now-gps.t>16000)){gps.t=now;gps.dir=dir;gps.near=false;say(`${dd} meters, ${dir}.`,'gps');}}
- setInterval(gpsTick,1000);
+ setInterval(()=>{try{gpsTick();}catch(e){}},1000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  /* iOS/Safari only allow speech after a tap: prime the voice on the first touch */
  const prime=()=>{if(!ok)return;try{SS.cancel();const u=new SpeechSynthesisUtterance(' ');u.volume=0;SS.speak(u);}catch(e){}document.removeEventListener('pointerdown',prime,true);};
