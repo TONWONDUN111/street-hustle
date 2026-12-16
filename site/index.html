@@ -8277,6 +8277,7 @@ var NARR=(function(){
 .narr .nbtns{display:flex;gap:8px;margin-top:12px}.narr .nbtns button{flex:1;padding:12px 6px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-weight:900;font-size:12px;letter-spacing:1px}
 .narr.off .dep{opacity:.4;pointer-events:none}
 #narrOv,#howOv{background:#05060f}
+#narrOffer{background:#05060f}#narrOffer .tcard{max-width:360px}#narrOffer .obtns{display:flex;gap:8px;margin-top:14px}#narrOffer .obtns button{flex:1;padding:14px 6px;border-radius:12px;font-weight:900;font-size:13px;letter-spacing:1px;border:1px solid rgba(255,255,255,.2)}#narrOffer #offYes{background:#39ff14;color:#04210a;border:0}#narrOffer #offNo{background:rgba(255,255,255,.08);color:#fff}
 .how{text-align:left!important}.how h1,.how .sub{text-align:center}.how h3{color:#39ff14;font-size:14px;letter-spacing:2px;margin:16px 0 6px}.how ol,.how ul{padding-left:20px;margin:0}.how li{margin:6px 0;font-size:13px;line-height:1.4;color:#dfe5f7}
 .how .ctl{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;font-size:13px;color:#dfe5f7}.how .ctl b{color:#ffd27a}`;document.head.appendChild(css);
  const ov=document.createElement('div');ov.id='narrOv';ov.className='overlay hidden';ov.style.zIndex='35';
@@ -8328,7 +8329,7 @@ var NARR=(function(){
   hb.classList.toggle('off',!o.on);const n2=document.getElementById('narrBtn2');if(n2)n2.textContent='🎙 NARRATOR: '+(o.on?'ON':'OFF');}
  let held=false;
  function open(el){if(running&&!paused&&!held){paused=true;held=true;}el.classList.remove('hidden');}
- function close(el){el.classList.add('hidden');if(held&&ov.classList.contains('hidden')&&how.classList.contains('hidden')){held=false;paused=false;}}
+ function close(el){el.classList.add('hidden');const of=document.getElementById('narrOffer');if(held&&ov.classList.contains('hidden')&&how.classList.contains('hidden')&&(!of||of.classList.contains('hidden'))){held=false;paused=false;}}
  ov.addEventListener('click',e=>{const b=e.target.closest('.ntog');if(b){o[b.dataset.o]=!o[b.dataset.o];if(!o.on)stop();store();sync();if(b.dataset.o==='on'&&o.on)say('Narrator on.','manual');return;}
   const c=e.target.closest('.nchip');if(c){o.style=c.dataset.s;store();sync();say('Voice style, '+STY[o.style].n.toLowerCase()+'.','manual');}});
  document.getElementById('narrVoice').addEventListener('change',e=>{o.voice=e.target.value;store();say('This is my voice.','manual');});
@@ -8345,6 +8346,18 @@ var NARR=(function(){
  document.getElementById('howStop').addEventListener('click',stop);
  document.getElementById('howDone').addEventListener('click',()=>{stop();close(how);});
  if(ok){loadV();SS.addEventListener?SS.addEventListener('voiceschanged',loadV):(SS.onvoiceschanged=loadV);}
+ /* Offer the narrator at the start of every game */
+ const off=document.createElement('div');off.id='narrOffer';off.className='overlay hidden';off.style.zIndex='37';
+ off.innerHTML=`<div class="tcard"><h1 style="font-size:34px">🎙 NAR<span>RATOR</span>?</h1><p class="sub">Want a voice to call out directions, tips and deals while you play?</p>
+ <div class="obtns"><button id="offYes">🔊 YES, NARRATE</button><button id="offNo">NO THANKS</button></div>
+ <button id="offSet" class="link" style="margin-top:12px;color:#9eefff;font-weight:800;letter-spacing:1px">⚙ Voice settings</button></div>`;
+ document.body.appendChild(off);
+ function offer(){if(!ok)return;sync();off.querySelector('.sub').textContent=o.on?'The narrator is ON. Keep the voice calling out directions, tips and deals?':'Want a voice to call out directions, tips and deals while you play?';
+  off.querySelector('#offYes').textContent=o.on?'🔊 KEEP IT ON':'🔊 YES, NARRATE';open(off);}
+ off.querySelector('#offYes').addEventListener('click',()=>{o.on=true;store();sync();close(off);say('Narrator on. Follow the green arrow and let\'s get this money.','manual');});
+ off.querySelector('#offNo').addEventListener('click',()=>{o.on=false;stop();store();sync();close(off);});
+ off.querySelector('#offSet').addEventListener('click',()=>{off.classList.add('hidden');sync();open(ov);});
+ const sb=document.getElementById('startBtn');if(sb)sb.addEventListener('click',()=>setTimeout(()=>{try{offer();}catch(e){}},450));
  sync();
  return {say,tut,stop,opts:o};
 })();
