@@ -64,7 +64,7 @@
  function items(){const s=game(),radioOn=$('rTog')&&!$('radio').classList.contains('off'),L=[];const go=(l,id,c)=>L.push({l,id,c});
   L.push({l:'BACK TO THE STREETS',id:'',c:'go wide'});
   go('JOBS + LEADERBOARD','jobsBtn');if(on('turfBtn'))go('CREW','turfBtn');if(on('bossBtn'))go('BOSS CHALLENGE','bossBtn');go('CASH SHOP + CODES','cashBtn');
-  if(!s.sea)go('HARBOR GPS','map');if(on('heliBtn'))go($('heliBtn').textContent.replace(/[^A-Z ]/g,'').trim()+' HELICOPTER','heliBtn');
+  if(!s.sea)L.push({l:'GPS: '+s.gps,id:'map',stay:1});if(on('heliBtn'))go($('heliBtn').textContent.replace(/[^A-Z ]/g,'').trim()+' HELICOPTER','heliBtn');
   if(on('tutBox'))go('SKIP TUTORIAL','tutSkip');const ba=document.querySelector('#bzArrow button');if(ba&&vis(ba))L.push({l:'BUSINESS ARROW: '+(ba.textContent.replace(/[^\w ]/g,'').trim()||'CLOSE'),el:ba});
   if($('rTog')){L.push({l:'RADIO: '+(radioOn?'ON':'OFF'),id:'rTog',stay:1});if(radioOn)L.push({l:'NEXT SONG',id:'rSkip',stay:1});}
   L.push({l:'SOUND: '+(s.muted?'OFF':'ON'),id:'muteBtn',stay:1});if($('qBtn'))L.push({l:'GRAPHICS: '+$('qBtn').textContent.trim(),id:'qBtn',stay:1});

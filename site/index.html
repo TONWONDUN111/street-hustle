@@ -236,7 +236,7 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
 <div id="hud">
   <div id="stats" class="glass"><div id="cash">$0</div><div id="repline"></div><div id="stars"></div><div class="heatbar"><i id="heat"></i></div><div class="hbar"><i id="carhp"></i></div><div id="inv"></div><div id="gunline"></div><div id="turfline"></div></div>
   <div id="speedo" class="glass"><div id="mph">0</div><small>MPH</small><div id="hpline"></div><div class="nbar" id="nwrap"><i id="nitro"></i></div></div>
-  <canvas id="map" width="150" height="150" class="glass"></canvas>
+  <canvas id="map" width="150" height="150" class="glass" style="cursor:pointer" title="Tap to switch GPS"></canvas>
   <button id="qBtn" aria-label="Graphics quality">HI</button><button id="muteBtn" aria-label="Mute">🔊</button><button id="turfBtn" class="hidden">🏴 CREW</button><button id="bossBtn" class="hidden">⚔ BOSS</button><button id="jobsBtn">📋 JOBS</button><button id="cashBtn">💵 CASH</button>
 </div>
 <div id="raidArrow" class="hidden"><svg id="raArr" viewBox="0 0 64 64"><path d="M32 4 L56 44 L38 38 L38 60 L26 60 L26 38 L8 44 Z" fill="#ff1744" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg><span id="raTxt"></span></div>
@@ -269,7 +269,7 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
     <ul>
       <li><b>Green ring</b> = Pickup Spot. Stop in it to load your trunk for cash runs.</li>
       <li><b>Floating diamonds</b> = customers around the city. Pull up and stop to make the drop.</li>
-      <li><b>Blue ring</b> = Garage. Paint, rims, engine, turbo, supercharger, N₂O.</li>
+      <li><b>Blue ring</b> = Garage. Every kind of store is all over the city: the map icons point to the nearest, and tapping the map switches GPS. Paint, rims, engine, turbo, supercharger, N₂O.</li>
       <li><b>Red ring</b> = Armory. Gear up for the rough parts of town.</li>
       <li><b>Gang turf</b> (colored circles): beat the rival crew to take it over. Owned turf = +25% pay, new buyers &amp; tribute cash. Hire workers (🏴 CREW) to hold it — rivals raid, and if your crew falls you have 25s to get there or lose it.</li>
       <li><b style="color:#ffc400">The Pit</b> (gold zone): customers pay <b>2×</b> for Ghost — but the Pit Boys don't play nice and roll up in squads. No healing inside.</li>
@@ -7009,7 +7009,7 @@ function zoneMarker(p,color,text){const g=new THREE.Group();g.position.set(p.x,0
 zoneMarker(STASH,'#39ff14','STASH HOUSE');
 zoneMarker(GARAGE,'#00b0ff','GARAGE');
 zoneMarker(GUNSHOP,'#ff1744','GUN SHOP');
-zoneMarker(GARAGE2,'#00b0ff','GARAGE');zoneMarker(GUNSHOP2,'#ff1744','GUN SHOP');zoneMarker(WARE2,'#39ff14','📦 WAREHOUSE 2');
+zoneMarker(GARAGE2,'#00b0ff','GARAGE');zoneMarker(GUNSHOP2,'#ff1744','GUN SHOP');zoneMarker(WARE2,'#39ff14','STASH HOUSE');
 const DOCK={x:SIZE,z:CELL*Math.floor(N/2)};zoneMarker(DOCK,'#40c4ff','⚓ HARBOR DOCK');
 const WATERMAT=(function(){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#0b3550';x.fillRect(0,0,128,128);
  for(let i=0;i<140;i++){x.strokeStyle=`rgba(${120+(Math.random()*80|0)},${190+(Math.random()*50|0)},255,${.08+Math.random()*.18})`;x.lineWidth=1+Math.random();const y=Math.random()*128,w=6+Math.random()*22,x0=Math.random()*128;x.beginPath();x.moveTo(x0,y);x.quadraticCurveTo(x0+w/2,y-2,x0+w,y);x.stroke();}
@@ -7148,7 +7148,7 @@ function bzBuild(k){const L=BZLOC[k],g=new THREE.Group();g.position.set(L.x,0,L.
   if(HASCHARS){const ref={x:L.x+L.s*7.6,z:L.z+L.s*(k===2?3.4:-3.4)};const ch=makeChar(k===2?'m_swat':'f_suit',k===2?'Idle_Neutral':'Idle',ref,1);
    if(ch){tintChar(ch,k===2?'#151515':'#ffd54f');ch.o.position.set(7.6,0,k===2?3.4:-3.4);ch.o.rotation.y=-Math.PI/2;g.add(ch.o);}}}
  if(B){const sale=bzLabel('FOR SALE · '+fmtK(B.c),'#ffd54f');sale.position.set(6,9.2,0);sale.scale.set(14,1.75,1);g.add(sale);sale.visible=false;BZFX.sale[k]=sale;}
- zoneMarker(L,col,B?B.ic+' '+B.n.toUpperCase():(k===4?'📦 WHOLESALER':'🥂 VIP LOUNGE'));}
+ zoneMarker(L,col,B?B.ic+' '+B.n.toUpperCase():(k===4?'WHOLESALER':'🥂 VIP LOUNGE'));}
 for(let k=0;k<5;k++)bzBuild(k);
 function bzRefresh(){for(let k=0;k<3;k++)if(BZFX.sale[k])BZFX.sale[k].visible=!S.biz[BIZ[k].id];}
 bzRefresh();
@@ -7231,21 +7231,35 @@ function updEscort(){if(!escG.parent)carRoot.add(escG);const e=escOn();const wan
  if(escCh){escCh.hidden=!!seaMode||(carModel&&!carModel.visible);escG.visible=!escCh.hidden;
   /* ride with the body: follow carModel roll/pitch/hop and the lowrider hydraulics group (kept off carModel so rebuildCar never disposes her) */
   carModel.updateMatrix();escG.matrix.copy(carModel.matrix);const hy=carModel.userData.hyd;if(hy){hy.updateMatrix();escG.matrix.multiply(hy.matrix);}escG.matrixWorldNeedsUpdate=true;escPose();}}
-/* ===== MINIMAP LETTER BADGES — closest spots only (MAP_BADGES), alerts always shown ===== */
-const MAP_BADGES=4;
+/* ===== STORES: kinds, icons and GPS to the nearest one ===== */
+var STORES=null;const XSHOPS={stash:[],garage:[],gun:[],whole:[]};
+const STORE_K={stash:{n:'STASH HOUSE',col:'#39ff14',panel:'stash'},garage:{n:'GARAGE',col:'#00b0ff',panel:'garage'},gun:{n:'GUN SHOP',col:'#ff1744',panel:'guns'},whole:{n:'WHOLESALER',col:'#00e676',panel:'whole'}};
+function storeIcon(x,k,cx,cy,s,col){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=x.strokeStyle=col;x.lineJoin='round';x.lineCap='round';x.beginPath();
+ if(k==='gun'){x.moveTo(-1,-.62);x.lineTo(-.86,-.62);x.lineTo(-.86,-.72);x.lineTo(-.74,-.72);x.lineTo(-.74,-.62);x.lineTo(.9,-.62);x.lineTo(.98,-.5);x.lineTo(.98,-.12);x.lineTo(.86,-.06);x.lineTo(1.02,.78);x.lineTo(.46,.78);x.lineTo(.3,.12);x.lineTo(-.02,.12);x.lineTo(-.1,-.12);x.lineTo(-1,-.12);x.closePath();x.fill();
+  x.lineWidth=.13;x.beginPath();x.moveTo(-.14,-.08);x.quadraticCurveTo(-.16,.4,.12,.4);x.lineTo(.36,.4);x.stroke();}
+ else if(k==='stash'){x.moveTo(0,-.88);x.lineTo(1,-.02);x.lineTo(.72,-.02);x.lineTo(.72,.8);x.lineTo(.22,.8);x.lineTo(.22,.22);x.lineTo(-.22,.22);x.lineTo(-.22,.8);x.lineTo(-.72,.8);x.lineTo(-.72,-.02);x.lineTo(-1,-.02);x.closePath();x.fill();}
+ else if(k==='garage'){x.lineWidth=.36;x.moveTo(-.68,.68);x.lineTo(.2,-.2);x.stroke();x.lineWidth=.32;x.beginPath();x.arc(.44,-.44,.4,-.1,Math.PI*1.6);x.stroke();}
+ else{x.rect(-.86,-.34,1.72,1.12);x.fill();x.beginPath();x.moveTo(-1,-.42);x.lineTo(-.7,-.84);x.lineTo(.7,-.84);x.lineTo(1,-.42);x.closePath();x.fill();x.globalCompositeOperation='destination-out';x.lineWidth=.1;x.beginPath();x.moveTo(-1,-.38);x.lineTo(1,-.38);x.moveTo(0,-.84);x.lineTo(0,.1);x.stroke();}
+ x.restore();}
+function nearStore(k){let b=null,bd=1e9;for(const p of(STORES?STORES[k]:[])){const d=dist(car,p);if(d<bd){bd=d;b=p;}}return b;}
+var gpsKind='';const GPS_ORDER=['','stash','garage','gun','whole','dock'];
+function gpsNext(){gpsKind=GPS_ORDER[(GPS_ORDER.indexOf(gpsKind)+1)%GPS_ORDER.length];gpsDock=gpsKind==='dock';const K=STORE_K[gpsKind];
+ toast(K?`GPS · nearest ${K.n} · ${Math.round(dist(car,nearStore(gpsKind)))}m`:gpsDock?'GPS · HARBOR DOCK':'GPS off',K?K.col:gpsDock?'#40c4ff':'#9eefff');}
+/* ===== MINIMAP BADGES: the nearest store of each kind always shows (on the rim if it is far), plus everything close by ===== */
+const MAP_BADGES=9;
 function mapBadges(tm,t){const W=150,R=W/2-9,list=[];
  for(let k=0;k<5;k++){const L=BZLOC[k];if(!L)continue;const B=BIZ[k],own=!!(B&&S.biz[B.id]),tr=!!(S.btr&&S.btr.k===k);
-  list.push({x:L.x,z:L.z,l:['C','S','N','V','W'][k],col:B?B.col:(k===3?'#ffd54f':'#00e676'),own,alert:tr});}
- list.push({x:STASH.x,z:STASH.z,l:'H',col:'#39ff14'},{x:GARAGE.x,z:GARAGE.z,l:'G',col:'#00b0ff'},{x:GUNSHOP.x,z:GUNSHOP.z,l:'A',col:'#ff1744'},{x:GARAGE2.x,z:GARAGE2.z,l:'G',col:'#00b0ff'},{x:GUNSHOP2.x,z:GUNSHOP2.z,l:'A',col:'#ff1744'},{x:WARE2.x,z:WARE2.z,l:'H',col:'#39ff14'});
+  if(k===4)continue;list.push({x:L.x,z:L.z,l:['C','S','N','V'][k],col:B?B.col:(k===3?'#ffd54f':'#00e676'),own,alert:tr});}
+ for(const k in STORES||{}){const nr=nearStore(k);for(const p of STORES[k])list.push({x:p.x,z:p.z,ic:k,col:STORE_K[k].col,near:p===nr,alert:p===nr&&gpsKind===k});}
  if(!seaMode)list.push({x:DOCK.x,z:DOCK.z,l:'D',col:'#40c4ff',alert:gpsDock});
  for(const b of list)b.d=Math.hypot(b.x-car.x,b.z-car.z);list.sort((a,b)=>a.d-b.d);
- const show=list.filter((b,i)=>i<MAP_BADGES||b.alert);
+ const show=list.filter((b,i)=>b.near||b.alert||(i<MAP_BADGES&&b.d<118)).reverse();
  mc.font='900 9px system-ui,-apple-system,Arial,sans-serif';mc.textAlign='center';mc.textBaseline='middle';
  for(const b of show){let[px,py]=tm(b.x,b.z);const dx=px-W/2,dy=py-W/2,dd=Math.hypot(dx,dy);if(dd>R){px=W/2+dx/dd*R;py=W/2+dy/dd*R;}
-  const flash=b.alert&&(t/200|0)%2,r=b.d<40?7.5+Math.sin(t/160)*1.2:6.5;
+  const gps=b.alert&&b.ic,flash=b.alert&&!b.ic&&(t/200|0)%2,r=(b.ic?8.6:6.5)+(b.d<40||gps?1+Math.sin(t/160)*1.1:0);
   mc.beginPath();mc.arc(px,py,r,0,7);mc.fillStyle=flash?'#ff1744':'rgba(10,12,24,.92)';mc.fill();
   mc.lineWidth=b.own?2.6:1.8;mc.strokeStyle=b.own?MYCOL:b.col;mc.stroke();
-  mc.fillStyle='#fff';mc.fillText(b.l,px,py+.6);}}
+  if(b.ic)storeIcon(mc,b.ic,px,py,r*.6,'#fff');else{mc.fillStyle='#fff';mc.fillText(b.l,px,py+.6);}}}
 function bizPins(tm,t){const W=150;for(let k=0;k<4;k++){const L=BZLOC[k],B=BIZ[k],own=B&&S.biz[B.id],tr=S.btr&&S.btr.k===k;let[px,py]=tm(L.x,L.z);
  const dx=px-W/2,dy=py-W/2,d=Math.hypot(dx,dy),m=W/2-8;if(d>m){if(!tr&&!own)continue;px=W/2+dx/d*m;py=W/2+dy/d*m;}
  const col=tr?((t/200|0)%2?'#ff1744':'#ffffff'):B?B.col:'#ffd54f';mc.beginPath();mc.arc(px,py,tr?7:own?5.5:4.5,0,7);mc.fillStyle=col;mc.fill();mc.lineWidth=1.5;mc.strokeStyle=own?'#ffd54f':'#000';mc.stroke();}}
@@ -7557,7 +7571,7 @@ if(navigator.audioSession)try{navigator.audioSession.type='playback';}catch(e){}
 setInterval(()=>{if(AC&&AC.state!=='running'&&!document.hidden&&running)wakeAudio();},2000);
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted&&AC){const old=AC;AC=null;eng=null;try{old.close();}catch(e){}audioStale=false;}initAudio();if(AC){if(AC.state!=='running')AC.resume();unlockTick();}});
 window.shState=()=>({running,paused,muted});
-window.shPad={st:()=>({running,paused,muted,sea:!!seaMode,ext:!!(CHG&&CHG.ext)}),pause(v){paused=!!v;if(v){car.speed*=1;for(const k in keys)keys[k]=0;}}};
+window.shPad={st:()=>({running,paused,muted,sea:!!seaMode,gps:STORE_K[gpsKind]?STORE_K[gpsKind].n:gpsKind==='dock'?'HARBOR DOCK':'OFF',ext:!!(CHG&&CHG.ext)}),pause(v){paused=!!v;if(v){car.speed*=1;for(const k in keys)keys[k]=0;}}};
 let revT=0;
 function audioTick(t){if(!eng)return;const st=stats();const sp=Math.abs(car.speed);const gs=st.maxS/5;const gear=Math.min(4,Math.floor(sp/gs));const frac=(sp-gear*gs)/gs;
  revT=Math.max(0,revT-1/60);const rev=revT>0?Math.abs(Math.sin(revT*3.2)):0;
@@ -7608,7 +7622,7 @@ function dealCheck(){let best=null,bd=8.5;for(const c of customers){const d=dist
 function showDeal(){const c=curDeal;const have=S.inv[c.p.id];const ct=turfAt(c.x,c.z);$('dtitle').textContent=(c.king?'👑 KINGPIN · weight only · ':c.big?'💰 BIG ORDER · ':'')+c.s.type+' buyer'+(ct&&ownedTurf(ct.id)?' · your turf +25%':'')+(inHZ(c.x,c.z)?' · THE PIT ×2':'');
  $('dtext').innerHTML=`Wants <span style="color:${c.p.color}">${c.qty}× ${c.p.name}</span> · pays <em>$${payout(c).toLocaleString()}</em>`;
  const ok=have>=c.qty;$('dsell').disabled=!ok;$('dsell').textContent=ok?'SELL':(c.king?`NEEDS ${c.qty}+ · YOU HAVE ${have|0}`:have?`NEED ${c.qty-have} MORE`:`NO ${c.p.name.toUpperCase()}`);
- $('deal').classList.remove('hidden');if(NARR)NARR.say($('dtitle').textContent+'. '+$('dtext').innerHTML+(ok?'':'. '+$('dsell').textContent),'deal');}
+ $('deal').classList.remove('hidden');if(NARR&&ok)NARR.say(`${c.qty} ${c.p.name}, ${payout(c)} dollars.`,'deal');}
 const payout=c=>{let v=c.price*escPay();if(S.eq.model===6)v*=DREAM[6].pay;if(S.eq.crew===2)v*=1.15;if(inHZ(c.x,c.z))v*=2;const t=turfAt(c.x,c.z);if(t&&ownedTurf(t.id))v*=1.25;return Math.round(v/5)*5;};
 function doSell(){const c=curDeal;if(!c||S.inv[c.p.id]<c.qty)return;const pay=chDealPay(payout(c),c);S.inv[c.p.id]-=c.qty;
  if(!c.king){if(S.runIn==null)S.runIn=RUN_EVERY[0]+((rnd()*(RUN_EVERY[1]-RUN_EVERY[0]+1))|0);if(--S.runIn<=0){S.runIn=RUN_EVERY[0]+((rnd()*(RUN_EVERY[1]-RUN_EVERY[0]+1))|0);startRunner(c,pay);return;}}S.cash+=pay;S.earned+=pay;S.deals++;escDeal();
@@ -7864,7 +7878,7 @@ function updateCops(dt,t){const st=stats();const mt=turfAt(car.x,car.z),myTurf=!
  const showB=bustT>0.05;$('bustbar').classList.toggle('hidden',!showB);$('bustlbl').classList.toggle('hidden',!showB);$('bustfill').style.width=(bustT/2.4*100)+'%';}
 function busted(){bzBusted();paused=true;$('bustH').textContent='BUSTED';bustT=0;const lost=Math.floor(S.cash*.15);const prod=invTotal();S.cash-=lost;for(const k in S.inv)S.inv[k]=0;heat=0;
  cops.slice().forEach(removeCop);curDeal=null;$('deal').classList.add('hidden');$('bustbar').classList.add('hidden');$('bustlbl').classList.add('hidden');
- $('bustText').textContent=`Cops took ${prod} unit${prod===1?'':'s'} of product and $${lost.toLocaleString()} in cash.`;$('bust').classList.remove('hidden');if(NARR)NARR.say('Busted. '+$('bustText').textContent,'bust');car.speed=0;save();beep(180,.6,'sawtooth',.1);}
+ $('bustText').textContent=`Cops took ${prod} unit${prod===1?'':'s'} of product and $${lost.toLocaleString()} in cash.`;$('bust').classList.remove('hidden');if(NARR)NARR.say('Busted.','bust');car.speed=0;save();beep(180,.6,'sawtooth',.1);}
 $('bustBtn').addEventListener('click',()=>{$('bust').classList.add('hidden');paused=false;});
 
 /* ================= GANG RIDES (rival gangs drive cars in their color, chase/block/shoot on their turf) ================= */
@@ -7990,7 +8004,7 @@ async function register(name){ids();try{const r=await rpc('sh_register',{p_id:S.
  catch(e){const m=String(e.message||e);toast(/name_taken/.test(m)?'That name is taken':/bad_name/.test(m)?'2–16 letters/numbers only':'Couldn\'t connect — try again','#ff5c7a');}}
 async function useCode(code){if(!S.pname){toast('Pick your street name first (LEADERBOARD tab)','#ffd27a');return;}try{const ok=await rpc('sh_use_ref',{p_id:S.pid,p_secret:S.psec,p_code:code.toUpperCase().trim()});
   if(ok===true){S.refUsed=1;addRep(50);save();cashSound();toast('🤝 Code accepted · +⭐ 50 Rep','#ffd27a');renderPanel();}else toast('Code not valid (or already used one)','#ff5c7a');}catch(e){toast('Couldn\'t connect — try again','#ff5c7a');}}
-let jobsN=-1;function updateMeta(dt){if(!S.boatHint&&S.boat<0&&S.cash>=11000&&!seaMode){S.boatHint=1;save();toast('⚓ You can afford a boat! Tap the minimap for GPS to the Harbor Dock','#40c4ff');}const mph=Math.abs(car.speed)*2;if(mph>=60)track('speed',Math.floor(mph));
+let jobsN=-1;function updateMeta(dt){if(!S.boatHint&&S.boat<0&&S.cash>=11000&&!seaMode){S.boatHint=1;save();toast('⚓ You can afford a boat! Tap the minimap until GPS says Harbor Dock','#40c4ff');}const mph=Math.abs(car.speed)*2;if(mph>=60)track('speed',Math.floor(mph));
  subT-=dt;if(subT<=0){subT=60;submitScore();}
  const n=jobsReady();if(n!==jobsN){jobsN=n;$('jobsBtn').innerHTML='📋 JOBS'+(n?`<i>${n}</i>`:'');}}
 function renderJobs(){$('ptitle').textContent='JOBS & REP';
@@ -8009,7 +8023,7 @@ function renderJobs(){$('ptitle').textContent='JOBS & REP';
  $('pbody').innerHTML=(code?`<div class="mrow"><b>Your invite code</b><div class="codebox">${code}</div><small>When a friend enters it, you both get <b>+⭐ 50 Rep</b>. No limit.</small><button class="claim" data-share="1" style="margin-top:8px">SHARE INVITE</button></div>`
    :`<div class="mrow"><b>Get your invite code</b><small>Join the leaderboard first (🏆 tab) — your code appears here.</small></div>`)
   +(S.refUsed?`<p class="note">You already used a friend's code ✓</p>`:`<div class="mrow"><b>Got a friend's code?</b><input id="rcode" class="inp" maxlength="6" placeholder="ABC123" style="text-transform:uppercase;letter-spacing:4px"><button class="claim" data-ref="1">CLAIM +⭐ 50 REP</button></div>`);}
-$('map').addEventListener('click',()=>{if(!running||seaMode)return;gpsDock=!gpsDock;toast(gpsDock?'📍 GPS set to the Harbor Dock — follow the arrow':'GPS off',gpsDock?'#40c4ff':'#9eefff');});
+$('map').addEventListener('click',()=>{if(!running||seaMode)return;gpsNext();});
 $('jobsBtn').addEventListener('click',()=>{if(running&&!paused){if(cops.length||seaMode){toast(seaMode?'Not while at sea':'Lose the cops first!','#ff1744');return;}openPanel('jobs');}});
 /* ================= BOATS & SEA ================= */
 const BOATS=[{id:'speed',n:'Speedboat',c:4000,maxS:34,acc:16,turn:1.55,hold:60,hp:120,L:7,W:2.6,col:0xf2f2f2,str:0x1546c0,cam:12},
@@ -8135,7 +8149,7 @@ const latch={s:false,g:false,w:false};
 function zones(){const sp=Math.abs(car.speed);const ds=dist(car,STASH),dg=dist(car,GARAGE);
  if(ds<6&&sp<4&&!latch.s){latch.s=true;if(cops.length)toast('Lose the cops first!','#ff1744');else openPanel('stash');}if(ds>10)latch.s=false;
  if(dg<6&&sp<4&&!latch.g){latch.g=true;if(cops.length){toast('Lose the cops first!','#ff1744');}else openPanel('garage');}if(dg>10)latch.g=false;
- const dk=dist(car,DOCK);if(dk<10&&sp<6&&!latch.d){latch.d=true;if(cops.length)toast('Lose the cops first!','#ff1744');else openPanel('dock');}if(dk>14)latch.d=false;if(gpsDock&&dk<12)gpsDock=false;
+ const dk=dist(car,DOCK);if(dk<10&&sp<6&&!latch.d){latch.d=true;if(cops.length)toast('Lose the cops first!','#ff1744');else openPanel('dock');}if(dk>14)latch.d=false;if(gpsDock&&dk<12){gpsDock=false;gpsKind='';}if(STORE_K[gpsKind]&&dist(car,nearStore(gpsKind))<7)gpsKind='';
  const dw=dist(car,GUNSHOP);if(dw<6&&sp<4&&!latch.w){latch.w=true;if(cops.length)toast('Lose the cops first!','#ff1744');else openPanel('guns');}if(dw>10)latch.w=false;}
 function openPanel(m){const prevMode=panelMode;panelMode=m;if(m==='garage'&&carHP<100){carHP=100;setTimeout(()=>toast('🔧 Repaired','#5dff9a'),50);}paused=true;car.speed=0;for(const k in keys)keys[k]=0;document.querySelectorAll('#controls button').forEach(b=>b.classList.remove('on'));
  curDeal=null;$('deal').classList.add('hidden');$('panel').classList.remove('hidden');$('controls').classList.remove('on');renderPanel();if(prevMode!==m)$('pbody').scrollTop=0;}
@@ -8225,7 +8239,6 @@ var NARR=(function(){
  const D={on:true,tut:true,gps:true,ev:true,deal:true,style:'street',voice:'',rate:1,vol:1};
  const o=Object.assign({},D);try{Object.assign(o,JSON.parse(localStorage.getItem(K)||'{}'));}catch(e){}
  const STY={street:{p:.9,r:1.04,n:'STREET'},classic:{p:1,r:1,n:'CLASSIC'},deep:{p:.7,r:.94,n:'DEEP'},hype:{p:1.2,r:1.12,n:'HYPE'}};
- const YO={street:['Yo, ','Aye, ','Look, '],hype:["Let's go! ",'Ayy! ','Big moves! ']};
  let voices=[],seen={},busy=0,cur=null,lastTut='',gps={k:'',t:0,dir:'',near:false};
  function store(){try{localStorage.setItem(K,JSON.stringify(o));}catch(e){}}
  function loadV(){if(!ok)return;voices=SS.getVoices().filter(v=>/^en/i.test(v.lang));fillV();}
@@ -8235,12 +8248,13 @@ var NARR=(function(){
   .replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{2190}-\u{21FF}\u{25A0}-\u{25FF}\u{FE0F}\u{200D}]/gu,' ')
   .replace(/[·•|]/g,', ').replace(/\s+/g,' ').replace(/\s+([,.!?])/g,'$1').replace(/(,\s*){2,}/g,', ').replace(/^[,\s]+|[,\s]+$/g,'').trim();}
  const PRI={manual:4,tut:3,bust:3,gps:2,ev:1,deal:1};
- function say(txt,kind){try{say0(txt,kind);}catch(e){}}
+ /* Pop-ups are read out only when the player has to react: danger, turf, ammo, wins and losses. Prices, small cash, menus and tips stay on screen only. */
+ const NEED=/COPS ON YOU|cops lost you|lost the cops|FEDS in the sky|lost the feds|feds forced you|Pirates closing|Coast Guard on you|POLICE RAID|raiding your turf|rolling on your|RAID ·|riders on you|Pit Boys rolling|THE PIT ·|snatched|took their turf back|turf is YOURS|beaten back|Worker down|Out of (ammo|rockets)|You beat |won · -/i;
+ function say(txt,kind){try{if((!kind||kind==='ev')&&!NEED.test(txt))return;say0(txt,kind);}catch(e){}}
  function say0(txt,kind){kind=kind||'ev';if(!ok)return;if(kind!=='manual'&&(!o.on||(kind==='bust'?!o.ev:!o[kind])))return;if(document.hidden)return;
   let t=clean(txt);if(!t)return;const now=performance.now(),p=PRI[kind]||1;
-  if(kind!=='manual'&&kind!=='tut'){if(seen[t]&&now-seen[t]<6000)return;seen[t]=now;}
+  if(kind!=='manual'&&kind!=='tut'){if(seen[t]&&now-seen[t]<(kind==='gps'?6000:20000))return;seen[t]=now;}
   if(SS.speaking||SS.pending){if(p<busy)return;if(p>busy||p>=3)SS.cancel();else if(SS.pending)return;}
-  if(kind==='ev'&&YO[o.style]&&Math.random()<.3)t=YO[o.style][(Math.random()*3)|0]+t;
   const st=STY[o.style]||STY.street,u=new SpeechSynthesisUtterance(t);
   const v=voices.find(x=>x.voiceURI===o.voice);if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-US';
   u.rate=Math.max(.5,Math.min(2,o.rate*st.r));u.pitch=st.p;u.volume=o.vol;
@@ -8260,7 +8274,7 @@ var NARR=(function(){
   const dd=d>300?Math.round(d/50)*50:d>60?Math.round(d/10)*10:d;
   if(key!==gps.k){gps={k:key,t:now,dir,near:false};say(`${name}, ${dd} meters, ${dir}.`,'gps');return;}
   if(m&&d<25&&!gps.near){gps.near=true;gps.t=now;say(`${name}, right here. Pull up and stop.`,'gps');return;}
-  if(d>=25&&((dir!==gps.dir&&now-gps.t>5000)||now-gps.t>16000)){gps.t=now;gps.dir=dir;gps.near=false;say(`${dd} meters, ${dir}.`,'gps');}}
+  if(d>=25&&dir!==gps.dir&&now-gps.t>9000){gps.t=now;gps.dir=dir;gps.near=false;say(`${dir}.`,'gps');}}
  setInterval(()=>{try{gpsTick();}catch(e){}},1000);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
  /* iOS/Safari only allow speech after a tap: prime the voice on the first touch */
@@ -8288,9 +8302,9 @@ var NARR=(function(){
  <div class="nrow"><div><b>Narrator</b><small>Turn the voice on or off</small></div><button class="ntog" data-o="on"></button></div>
  <div class="dep">
  <div class="nrow"><div><b>Tutorial &amp; tips</b><small>Reads each tutorial step out loud</small></div><button class="ntog" data-o="tut"></button></div>
- <div class="nrow"><div><b>GPS directions</b><small>Calls out distance and turns to your arrow target</small></div><button class="ntog" data-o="gps"></button></div>
- <div class="nrow"><div><b>Game events</b><small>Cops, raids, busts, cash and alerts</small></div><button class="ntog" data-o="ev"></button></div>
- <div class="nrow"><div><b>Buyer offers</b><small>Says what a buyer wants and pays</small></div><button class="ntog" data-o="deal"></button></div>
+ <div class="nrow"><div><b>GPS directions</b><small>New target, turns and arrival</small></div><button class="ntog" data-o="gps"></button></div>
+ <div class="nrow"><div><b>Game events</b><small>Only what you need: cops, raids, turf and low ammo</small></div><button class="ntog" data-o="ev"></button></div>
+ <div class="nrow"><div><b>Buyer offers</b><small>Amount and price, only when you can sell</small></div><button class="ntog" data-o="deal"></button></div>
  <div class="nrow"><div><b>Voice style</b></div><div class="nchips" id="narrSty">${Object.keys(STY).map(k=>`<button class="nchip" data-s="${k}">${STY[k].n}</button>`).join('')}</div></div>
  <div class="nrow"><div><b>Voice</b></div><select id="narrVoice"></select></div>
  <div class="nrow"><div><b>Speed</b></div><input type="range" id="narrRate" min="0.6" max="1.6" step="0.1"></div>
@@ -8310,7 +8324,7 @@ var NARR=(function(){
  <li>Spend your cash at the <b>Garage</b> (blue ring) for speed and looks, and the <b>Armory</b> (red ring) for weapons.</li>
  <li>Selling raises your <b>heat</b>. Outrun the cops or hide in a <b>purple Hideout</b> ring for 3 seconds.</li>
  <li>When you're ready, take over <b>gang turf</b>, hire <b>CREW</b>, buy a boat at the <b>Harbor Dock</b>, and do daily <b>JOBS</b> for Rep.</li></ol>
- <h3>CONTROLS</h3><div class="ctl"><b>GAS / BRAKE</b><span>Drive and reverse</span><b>◀ ▶</b><span>Steer</span><b>N₂O</b><span>Nitro boost</span><b>FIRE</b><span>Shoot your weapon</span><b>HOP</b><span>Shows up when you can hop</span><b>Minimap</b><span>Tap it for GPS to the Harbor Dock</span><b>🎙</b><span>Narrator settings</span><b>Keyboard</b><span>WASD / arrows, Shift = N₂O, Space = e-brake, F = fire, E = sell, Q = pass</span><b>Controller: driving</b><span>R2 gas, L2 brake, left stick steers, R1 shoot, L1 nitro, ✕ sell, ○ pass, □ e-brake, △ hop, SHARE helicopter (✕ up, ○ down)</span><b>Controller: menus</b><span>OPTIONS opens the menu. Arrows move, ✕ selects, ○ goes back, L1 / R1 switch tabs, right stick scrolls</span></div>
+ <h3>CONTROLS</h3><div class="ctl"><b>GAS / BRAKE</b><span>Drive and reverse</span><b>◀ ▶</b><span>Steer</span><b>N₂O</b><span>Nitro boost</span><b>FIRE</b><span>Shoot your weapon</span><b>HOP</b><span>Shows up when you can hop</span><b>Minimap</b><span>Tap it to switch GPS: nearest Stash House, Garage, Gun Shop, Wholesaler, Harbor Dock, off</span><b>🎙</b><span>Narrator settings</span><b>Keyboard</b><span>WASD / arrows, Shift = N₂O, Space = e-brake, F = fire, E = sell, Q = pass</span><b>Controller: driving</b><span>R2 gas, L2 brake, left stick steers, R1 shoot, L1 nitro, ✕ sell, ○ pass, □ e-brake, △ hop, SHARE helicopter (✕ up, ○ down)</span><b>Controller: menus</b><span>OPTIONS opens the menu. Arrows move, ✕ selects, ○ goes back, L1 / R1 switch tabs, right stick scrolls</span></div>
  <h3>THE CITY</h3><ul id="howCity">${titleList}</ul>
  <div class="nbtns" style="display:flex;gap:8px;margin-top:14px"><button id="howRead" class="ntog on" style="flex:1;padding:12px">🔊 READ IT TO ME</button><button id="howStop" class="ntog" style="flex:1;padding:12px">⏹ STOP</button></div>
  <button id="howDone" class="big" style="margin-top:12px">GOT IT</button></div>`;
@@ -8378,7 +8392,7 @@ function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;const st=stats(),$=$h;
  else if(seaMode){const d=seaMode.phase==='out'?dist(car,islePier(seaMode.isle||0)):dist(car,SEA0);$('turfline').textContent=`⛵ ${seaMode.phase==='out'?ISLES[seaMode.isle||0].n:'Home Dock'} ${Math.round(d)}m · Hull ${Math.max(0,Math.round(seaMode.hp/seaMode.maxhp*100))}%`;}
  else $('turfline').textContent=`🏙 ${CITY.name} · Turf ${S.turfs.length}/${TURFS.length}`+(chTaxPct()?` · 💸 -${chTaxPct()}%`:'');
  $('gunline').textContent=S.gun?`🔫 ${WMAP[S.gun].n} · ${S.gun==='rpg'?'🚀'+(S.rockets|0):S.ammo}`:'';}
-const mc=$('map').getContext('2d');
+const mc=$('map').getContext('2d');$('map').width=$('map').height=300;mc.setTransform(2,0,0,2,0,0);
 function drawMap(t){const W=150,sc=W/240,a=Math.PI+car.heading,ca=Math.cos(a),sa=Math.sin(a);
  const tm=(x,z)=>{const dx=x-car.x,dz=z-car.z;return[W/2+(dx*ca-dz*sa)*sc,W/2+(dx*sa+dz*ca)*sc];};
  mc.clearRect(0,0,W,W);mc.save();mc.beginPath();mc.arc(W/2,W/2,W/2,0,7);mc.clip();
@@ -8403,6 +8417,8 @@ function drawMap(t){const W=150,sc=W/240,a=Math.PI+car.heading,ca=Math.cos(a),sa
 const raidBeam=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.6,160,20,1,true),new THREE.MeshBasicMaterial({color:0xff1744,transparent:true,opacity:.25,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending,fog:false}));raidBeam.visible=false;scene.add(raidBeam);
 var gpsDock=false;
 function raidArrow(t){const $=$h,el=$('raidArrow');
+ if(STORE_K[gpsKind]&&!seaMode&&!raid&&running&&!panelMode){const P=nearStore(gpsKind);raidBeam.visible=false;el.classList.remove('hidden');const rel=wrapA(Math.atan2(P.x-car.x,P.z-car.z)-car.heading);$('raArr').style.transform=`rotate(${-rel}rad)`;$('raArr').querySelector('path').setAttribute('fill',STORE_K[gpsKind].col);$('raTxt').textContent=`${STORE_K[gpsKind].n} · ${Math.round(dist(car,P))}m`;return;}
+ $('raArr').querySelector('path').setAttribute('fill','#ff1744');
  if(gpsDock&&!seaMode&&!raid&&running&&!panelMode){el.classList.remove('hidden');const rel=wrapA(Math.atan2(DOCK.x-car.x,DOCK.z-car.z)-car.heading);$('raArr').style.transform=`rotate(${-rel}rad)`;$('raTxt').textContent=`⚓ HARBOR DOCK · ${Math.round(dist(car,DOCK))}m`;return;}raidBeam.visible=!!raid&&dist(car,raid.t)>35;if(raid){raidBeam.position.set(raid.t.x,80,raid.t.z);raidBeam.material.opacity=.14+.14*Math.abs(Math.sin(t/220));}if(seaMode&&running&&!panelMode){el.classList.remove('hidden');const dd=seaMode.phase==='out'?islePier(seaMode.isle||0):SEA0;const rel=wrapA(Math.atan2(dd.x-car.x,dd.z-car.z)-car.heading);
   $('raArr').style.transform=`rotate(${-rel}rad)`;$('raTxt').textContent=`${seaMode.phase==='out'?'🏝 '+ISLES[seaMode.isle||0].n.toUpperCase():'⚓ HOME DOCK'} · ${Math.round(dist(car,dd))}m`;return;}
  if(!raid||!running||panelMode){el.classList.add('hidden');return;}el.classList.remove('hidden');
@@ -8429,7 +8445,7 @@ function tutTick(t){const g=id=>document.getElementById(id),box=g('tutBox'),ar=g
  if(invTotal()<=0){
   if(panelMode==='stash'){step=2;msg='Buy your first product — tap <b>+5</b> on <b style="color:#3ddc84">Green</b>. It\'s cheap and buyers always want it.';const b=document.querySelector('#pbody [data-buy="green"][data-q="5"]');if(b&&!b.classList.contains('tutGlow'))b.classList.add('tutGlow');}
   else if(panelMode){msg='Tap <b>DRIVE ▸</b>, then head to the green <b>STASH HOUSE</b>.';}
-  else{msg='Follow the green arrow to the <b>STASH HOUSE</b> ring and stop inside it.';tg=STASH;lbl='🏠 STASH HOUSE';}}
+  else{msg='Follow the green arrow to the <b>STASH HOUSE</b> ring and stop inside it.';tg=nearStore('stash')||STASH;lbl='STASH HOUSE';}}
  else if(panelMode){step=3;msg='Loaded up! Tap <b>DRIVE ▸</b> to hit the streets.';}
  else if(curDeal&&S.inv[curDeal.p.id]>=curDeal.qty){step=4;msg='They want what you\'ve got — tap <b>SELL</b> to get paid.';}
  else{step=3;let best=null,bd=1e9;for(const c of customers){if(c.skip||S.inv[c.p.id]<c.qty)continue;const d=dist(c,car);if(d<bd){bd=d;best=c;}}
@@ -8888,7 +8904,7 @@ function fedStep(dt,H){if(H.phase!=='fly')return;
 /* ================= SECOND WAREHOUSE (optional buy) ================= */
 const WARE2_PRICE=150000;
 {const _rp2=renderPanel;renderPanel=function(){if(panelMode==='ware2'){
-  $('ptitle').textContent='📦 WAREHOUSE 2';$('ptabs').innerHTML='';$('pstats').innerHTML=`<span class="g">$${S.cash.toLocaleString()}</span>`;
+  $('ptitle').textContent='STASH HOUSE';$('ptabs').innerHTML='';$('pstats').innerHTML=`<span class="g">$${S.cash.toLocaleString()}</span>`;
   $('pbody').innerHTML=`<div class="sec"><h4>For sale · $${WARE2_PRICE.toLocaleString()}</h4><p class="note">A second warehouse on the other side of the city. Store, take and load your stash from either one — no more driving across town.</p>
    <button class="big" data-w2buy="1" style="margin-top:12px"${S.cash<WARE2_PRICE?' disabled':''}>${S.cash<WARE2_PRICE?`Need $${(WARE2_PRICE-S.cash).toLocaleString()} more`:`BUY · $${WARE2_PRICE.toLocaleString()}`}</button></div>`;return;}
  return _rp2.apply(this,arguments);};}
@@ -8897,7 +8913,28 @@ $('pbody').addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.ta
  S.cash-=WARE2_PRICE;S.ware2=1;cashSound();save();toast('📦 Warehouse 2 is yours — your stash is here too','#5dff9a');openPanel('stash');},true);
 {const _zn=zones;zones=function(){_zn();const sp=Math.abs(car.speed);
  const near=(P,k,fn)=>{const d=dist(car,P);if(d<6&&sp<4&&!latch[k]){latch[k]=true;if(cops.length)toast('Lose the cops first!','#ff1744');else fn();}if(d>10)latch[k]=false;};
- near(GARAGE2,'g2',()=>openPanel('garage'));near(GUNSHOP2,'w2',()=>openPanel('guns'));near(WARE2,'s2',()=>openPanel(S.ware2?'stash':'ware2'));};}
+ near(GARAGE2,'g2',()=>openPanel('garage'));near(GUNSHOP2,'w2',()=>openPanel('guns'));near(WARE2,'s2',()=>openPanel('stash'));
+ for(const k in XSHOPS)XSHOPS[k].forEach((p,i)=>near(p,'x'+k+i,()=>openPanel(STORE_K[k].panel)));};}
+/* ================= MORE STORES: extra Stash Houses, Garages, Gun Shops and Wholesalers in every city =================
+   Placed last and without R(), so nothing else in the city moves. Each one goes as far as it can from the same kind of store, clear of turf and The Pit. */
+(function(){const have={stash:[STASH,WARE2],garage:[GARAGE,GARAGE2],gun:[GUNSHOP,GUNSHOP2],whole:[BZLOC[4]]};
+ const want=N>=9?{whole:4,stash:3,garage:3,gun:3}:N>=8?{whole:3,stash:3,garage:2,gun:2}:{whole:2,stash:2,garage:1,gun:1};
+ const used=[STASH,GARAGE,GUNSHOP,GARAGE2,GUNSHOP2,WARE2,DOCK,PAD,{x:CELL,z:CELL+6}].concat(HIDEOUTS,BZLOC);
+ const cand=[];for(let i=0;i<=N;i++)for(let j=0;j<N;j++){cand.push({x:i*CELL,z:(j+.5)*CELL});cand.push({x:(j+.5)*CELL,z:i*CELL});}
+ for(let round=0;round<4;round++)for(const k of['whole','stash','garage','gun']){if(XSHOPS[k].length>=want[k])continue;let best=null,bs=-1e9;
+  for(const p of cand){let m=1e9;for(const q of used)m=Math.min(m,dist(p,q));let same=1e9;for(const q of have[k])same=Math.min(same,dist(p,q));
+   let tc=dist(p,HZ)-HZ_R;for(const t of TURFS)tc=Math.min(tc,dist(p,t)-TURF_R);
+   const sc=Math.min(same,220)+Math.min(m,70)*.6-(m<38?1000:0)-(tc<7?500:0);if(sc>bs){bs=sc;best=p;}}
+  if(!best||bs<-900)continue;XSHOPS[k].push(best);have[k].push(best);used.push(best);}
+ const all=[].concat(XSHOPS.stash,XSHOPS.garage,XSHOPS.gun,XSHOPS.whole);
+ for(let i=SPOTS.length-1;i>=0;i--)if(all.some(p=>dist(SPOTS[i],p)<16))SPOTS.splice(i,1);
+ for(const c of customers.slice())if(all.some(p=>dist(c,p)<16))removeCustomer(c);
+ for(const k in XSHOPS)for(const p of XSHOPS[k])zoneMarker(p,STORE_K[k].col,STORE_K[k].n);
+ /* big icon floating over every store so you can spot it down the street */
+ for(const k in have){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.beginPath();x.arc(64,64,56,0,7);x.fillStyle='rgba(8,10,20,.88)';x.fill();x.lineWidth=7;x.strokeStyle=STORE_K[k].col;x.stroke();storeIcon(x,k,64,64,31,'#fff');
+  const mt=new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false});for(const p of have[k]){const sp=new THREE.Sprite(mt);sp.scale.set(5.5,5.5,1);sp.position.set(p.x,15,p.z);scene.add(sp);}}
+ STORES=have;
+ if(S.ware2===1){S.ware2=2;S.cash+=WARE2_PRICE;save();setTimeout(()=>toast(`Warehouse 2 is a free Stash House now · $${WARE2_PRICE.toLocaleString()} refunded`,'#5dff9a'),2500);}})();
 
 
 
