@@ -227,6 +227,7 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
 #cshop .pk .pr{padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#00c853,#00a152);font-size:15px}
 #cshop .pk .tag{font-size:10px;color:#111;background:#ffd27a;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
 #cshop{background:rgba(4,6,16,.97);z-index:30}
+#holo{background:rgba(4,6,16,.94);z-index:29}#holo .big{display:block;width:100%;margin:10px 0}#holo #hBuy{background:linear-gradient(135deg,#00c853,#00a152);color:#fff}#holo #hBuy.hidden{display:none}#holo #hFree:disabled{opacity:.5}#holo .fine{font-size:11px;color:#8fa0c8;margin-top:8px}
 #cshop .fine{font-size:11px;color:#8fa0c8;margin-top:6px}#cshop .fine a{color:#9eefff}
 #cRest{margin:4px 0 6px;text-align:left;font-size:12px;color:#c8d2ee}#cRest .rc{display:flex;gap:6px;align-items:center;margin-top:4px}#cRest code{flex:1;font:11px/1.3 ui-monospace,Menlo,monospace;word-break:break-all;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;color:#9eefff;-webkit-user-select:all;user-select:all}#cRest input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff}#cRest .sm{border:0;border-radius:9px;padding:9px 12px;font-weight:900;font-size:12px;background:#00c853;color:#fff;white-space:nowrap}#cRest .lk{background:none;border:0;color:#9eefff;text-decoration:underline;font-size:12px;padding:6px 0}
 #cClose{display:block;width:100%;margin:16px 0 6px;min-height:56px;padding:0 18px;border:0;border-radius:12px;background:#e2262f;color:#fff;font:22px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.55);cursor:pointer;touch-action:manipulation}
@@ -295,6 +296,12 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
 <div id="chModal" class="overlay hidden"><div class="tcard"><h1 id="chH">CHALLENGE</h1><p class="sub" id="chText"></p><div id="chType" class="chrow"></div><div class="chlbl">STAKES</div><div id="chStakes" class="chrow chcol"></div><p id="chRisk" class="chrisk"></p><button id="chAcc" class="big">ACCEPT</button><button id="chDec" class="big chdec">DECLINE</button></div></div>
 <div id="chGame" class="hidden"><canvas id="chCv"></canvas><button id="chCam">🎥</button><div id="chCtl"></div></div>
 <div id="adv" class="overlay hidden"><div class="tcard"><h1 style="color:#00e5ff">CITY <span>RUN</span> 🏆</h1><p class="sub" id="advText"></p><button id="advBtn" class="big">NEXT CITY ▸</button><button id="advStay" class="link">Stay here for now</button></div></div>
+<div id="holo" class="overlay hidden"><div class="tcard"><h1 style="font-size:38px">HOLIDAY <span>SPECIAL</span></h1><p class="sub">Start with <b>$1,000,000</b> for $1.29. Claim your free $500,000, then grab $500,000 more.</p>
+ <button id="hFree" class="big">CLAIM FREE $500,000</button>
+ <button id="hBuy" class="big" data-pk="h1">GET $500,000 FOR $1.29</button>
+ <p class="sub" id="hMsg" style="min-height:18px"></p>
+ <button id="hNo" class="link">MAYBE LATER</button>
+ <p class="fine">One of each per player. Ends January 2. In-game cash only, no real-world value. All sales final. 17+.</p></div></div>
 <div id="daily" class="overlay hidden"><div class="tcard"><h1 style="font-size:40px">DAY <span id="dDay">1</span> 🔥</h1><p class="sub">Daily streak bonus — come back every day, it keeps growing.</p>
  <div class="days" id="dDays"></div><p class="sub" style="font-size:20px;color:#5dff9a;font-weight:900" id="dRew"></p><button id="dBtn" class="big">COLLECT</button></div></div>
 <div id="bust" class="overlay hidden">
@@ -9285,16 +9292,20 @@ $('startBtn').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspe
 $('newBtn').addEventListener('click',()=>{if(!confirm('Erase your save and start over?'))return;window.__shReset=true;try{localStorage.removeItem('street_hustle_v1');localStorage.removeItem('street_hustle_v1_backup');}catch(e){}location.reload();});
 /* ================= CASH SHOP (real-money in-game cash · Stripe) ================= */
 const CPACKS=[['p1',1.29,150000],['p5',5.99,666000],['p10',11.99,1300000,'POPULAR'],['p20',19.99,2500000],['p30',29.99,4000000],['p50',49.99,9000000,'BEST VALUE']];
+/* Holiday special through Jan 2 (Denver): $1.29 = $500K once per player (server enforces), plus the free SHG500K code. */
+const HPACK=['h1',1.29,500000,'HOLIDAY'],HOL_END=Date.UTC(2027,0,3,7),HOL_CODE='SHG500K';
+const holOn=()=>Date.now()<HOL_END,holBuy=()=>holOn()&&!S.holPaid;
 let cshopPaused=false,cBusy=false;
 function openCashShop(){const el=$('cshop');$('cmsg').textContent='';
- $('cpacks').innerHTML=CPACKS.map(([k,pr,c,t])=>`<button class="pk" data-pk="${k}"><span>$${c.toLocaleString()}${t?`<span class="tag">${t}</span>`:''}<small>${Math.round(c/pr/1000)}K cash per $1</small></span><span class="pr">$${pr}</span></button>`).join('');
+ $('cpacks').innerHTML=(holBuy()?[HPACK].concat(CPACKS.slice(1).map(p=>p[3]==='BEST VALUE'?p.slice(0,3):p)):CPACKS).map(([k,pr,c,t])=>`<button class="pk" data-pk="${k}"><span>$${c.toLocaleString()}${t?`<span class="tag">${t}</span>`:''}<small>${Math.round(c/pr/1000)}K cash per $1${k==='h1'?' · one per player · ends Jan 2':''}</small></span><span class="pr">$${pr}</span></button>`).join('');
  if(running&&!paused){paused=true;cshopPaused=true;}el.classList.remove('hidden');renderRestore();claimPaid();}
 function closeCashShop(){$('cshop').classList.add('hidden');if(cshopPaused){paused=false;cshopPaused=false;}}
-async function buyPack(k){if(cBusy)return;cBusy=true;ids();$('cmsg').textContent='Opening secure checkout…';
+async function buyPack(k){if(cBusy)return;cBusy=true;ids();const say2=t=>{$('cmsg').textContent=t;$('hMsg').textContent=t;};say2('Opening secure checkout…');
  try{const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:S.pid,secret:S.psec,pack:k})});const j=await r.json().catch(()=>({}));
   if(r.ok&&j.url){save();location.href=j.url;return;}
-  $('cmsg').textContent=j.error==='payments_not_configured'?'Cash Shop opens soon — check back!':'Couldn\'t start checkout — try again.';}
- catch(e){$('cmsg').textContent='No connection — try again.';}cBusy=false;}
+  if(j.error==='offer_used'){S.holPaid=1;save();if(!$('cshop').classList.contains('hidden'))openCashShop();holDraw();}
+  say2(j.error==='offer_used'?'You already got the holiday special — one per player.':j.error==='offer_ended'?'The holiday special has ended.':j.error==='payments_not_configured'?'Cash Shop opens soon — check back!':'Couldn\'t start checkout — try again.');}
+ catch(e){say2('No connection — try again.');}cBusy=false;}
 let claimBusy=false;
 async function claimPaid(){if(claimBusy||!S||!S.pid||!S.psec)return 0;claimBusy=true;let n=0;
  try{n=Number(await rpc('sh_claim_cash',{p_id:S.pid,p_secret:S.psec}))||0;}catch(e){}claimBusy=false;
@@ -9309,12 +9320,22 @@ function renderRestore(){const el=$('cRest');if(!el)return;const code=restoreCod
   +`<button class="lk" id="cRestBtn">Lost your paid cash? Restore purchases</button><div class="rc hidden" id="cRestRow"><input id="cRestIn" placeholder="Paste restore code SHG-…" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sm" id="cRestGo">RESTORE</button></div>`
   +`<div style="margin-top:10px">🎁 <b>Have a gift code?</b></div><div class="rc"><input id="cGiftIn" placeholder="Enter gift code" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="sm" id="cGiftGo">REDEEM</button></div>`;}
 let giftBusy=false;
-async function redeemGift(raw){const m=t=>{$('cmsg').textContent=t;};const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'');
+async function redeemGift(raw){const m=t=>{$('cmsg').textContent=t;$('hMsg').textContent=t;};const code=String(raw||'').toUpperCase().replace(/[^A-Z0-9_-]/g,'');
  if(code.length<3){m('Enter a gift code.');return;}if(giftBusy)return;ids();giftBusy=true;m('Checking code…');let n=null;
  try{n=Number(await rpc('sh_redeem_code',{p_id:S.pid,p_secret:S.psec,p_code:code}));}catch(e){n=null;}giftBusy=false;
  if(n===null||!isFinite(n)){m('No connection — try again.');return;}
+ if(code===HOL_CODE&&n>=0){S.holFree=1;save();holDraw();}
  if(n>0){S.cash+=n;save();cashSound();m('');toast(`🎁 Gift code redeemed · +$${n.toLocaleString()}`,'#5dff9a');const i=$('cGiftIn');if(i)i.value='';if(typeof renderPanel==='function'&&panelMode)try{renderPanel();}catch(e){}return;}
  m(n===0?'That code was already used.':'Code not found — check it and try again.');}
+/* Holiday pop-up: title screen, once a day, after the age gate, until both offers are used */
+function holDraw(){const f=!!S.holFree,b=!!S.holPaid;$('hFree').disabled=f;$('hFree').textContent=f?'FREE $500,000 CLAIMED':'CLAIM FREE $500,000';
+ $('hBuy').classList.toggle('hidden',b);$('hNo').textContent=f||b?'BACK TO THE STREETS':'MAYBE LATER';}
+function holShow(){if(!holOn()||running||(S.holFree&&S.holPaid))return;let d='';try{d=localStorage.getItem('sh_hol');}catch(e){}if(d===today())return;
+ const g=$('ageGate');if((g&&!g.classList.contains('hidden')&&getComputedStyle(g).display!=='none')||$('startBtn').disabled||[...document.querySelectorAll('.overlay')].some(o=>o.id!=='title'&&o.id!=='holo'&&!o.classList.contains('hidden'))){setTimeout(holShow,900);return;}
+ try{localStorage.setItem('sh_hol',today());}catch(e){}$('hMsg').textContent='';holDraw();$('holo').classList.remove('hidden');}
+$('hFree').addEventListener('click',()=>redeemGift(HOL_CODE));
+$('hNo').addEventListener('click',()=>$('holo').classList.add('hidden'));
+if(!/[?&]paid=/.test(location.search))setTimeout(holShow,900);
 let restBusy=false;
 async function restoreBuys(raw){if(restBusy)return;const m=t=>{$('cmsg').textContent=t;};
  const h=String(raw||'').toUpperCase().replace(/^\s*SHG/,'').replace(/[^0-9A-F]/g,'').toLowerCase();
@@ -9334,8 +9355,10 @@ $('cRest').addEventListener('click',e=>{const t=e.target;if(!t||!t.id)return;
  else if(t.id==='cCopy'){const c=restoreCode();const ok=()=>{t.textContent='COPIED ✓';setTimeout(()=>{t.textContent='COPY';},1500);};
   try{navigator.clipboard.writeText(c).then(ok,()=>{});}catch(_){}}});
 $('cashBtn').addEventListener('click',openCashShop);$('tCashBtn').addEventListener('click',openCashShop);$('cClose').addEventListener('click',closeCashShop);
+$('hBuy').addEventListener('click',()=>buyPack('h1'));
 $('cpacks').addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(b)buyPack(b.dataset.pk);});
 (function(){const q=new URLSearchParams(location.search);
+ if(q.has('paid')&&q.get('pk')==='h1'){S.holPaid=1;save();}
  if(q.has('paid')||q.has('canceled'))history.replaceState(null,'',location.pathname);
  if(q.has('paid')){toast('💳 Payment received — adding your cash…','#5dff9a');let tries=0;const go=async()=>{const n=await claimPaid();if(n<=0&&++tries<8)setTimeout(go,2500);else if(n<=0)toast('Cash is on the way — reopen the game in a minute','#ffd27a');};setTimeout(go,800);}
  else setTimeout(claimPaid,3000);

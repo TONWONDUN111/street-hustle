@@ -16,6 +16,17 @@ export default async (req) => {
   if (!p || !UUID.test(pid || '') || typeof secret !== 'string' || secret.length < 20 || secret.length > 200)
     return Response.json({ error: 'bad_request' }, { status: 400 });
 
+  if (p.until && Date.now() >= p.until) return Response.json({ error: 'offer_ended' }, { status: 410 });
+  if (p.once) {
+    // One per player. If the lookup itself fails, let the sale through.
+    const sk = Netlify.env.get('SUPABASE_SERVICE_ROLE_KEY');
+    try {
+      const u = Netlify.env.get('SUPABASE_URL') || 'https://ndgzurnarggbsgsjegva.supabase.co';
+      const q = await fetch(`${u}/rest/v1/sh_purchases?select=session_id&pid=eq.${pid}&pack=eq.${pack}&limit=1`, { headers: { apikey: sk, Authorization: `Bearer ${sk}` } });
+      if (q.ok && (await q.json()).length) return Response.json({ error: 'offer_used' }, { status: 409 });
+    } catch (e) { console.error('once check', e); }
+  }
+
   const secHash = createHash('sha256').update(secret).digest('hex');
   const origin = new URL(req.url).origin;
   const f = new URLSearchParams({
