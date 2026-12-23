@@ -84,6 +84,8 @@ button{font-family:inherit;cursor:pointer}
 .claim{border:0;border-radius:9px;padding:9px 14px;background:linear-gradient(135deg,#00c853,#00a152);color:#fff;font-weight:900;font-size:13px;width:100%}
 .claim[disabled]{background:#2a2f4a;color:#8fa0c8}
 .lb{display:flex;gap:8px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.07);font-size:14px}.lb .rk{width:28px;color:#8fa0c8;font-weight:900}.lb .nm{flex:1;font-weight:800}.lb .vl{color:#5dff9a;font-weight:900}.lb.me{background:rgba(0,229,255,.1);border-radius:8px}
+.lb.open .nm{color:#8fa0c8;font-weight:600}.lbtabs{display:flex;gap:8px;margin-bottom:8px}.lbtabs button{flex:1;padding:10px;border-radius:9px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;font-weight:900;font-size:13px}.lbtabs button.on{background:#00c853;border-color:#00c853;color:#04210a}
+#recOv{background:rgba(4,6,16,.94)}#recOv h1 span{color:#39ff14}#recOv h1{text-shadow:0 0 24px rgba(57,255,20,.45)}#recList{text-align:left;margin:12px 0 4px;max-height:52vh;overflow-y:auto}#recList .lb{align-items:center}#recList .lb .rk{width:36px}#recList .lb.me{background:rgba(57,255,20,.14);outline:1px solid #39ff14;padding:6px 8px}#recList .inp{flex:1;min-width:0;width:auto;margin:0;padding:9px 10px}#recErr{min-height:18px;margin:4px 0;color:#ff8a9c;font-size:13px;font-weight:700}#recOv .claim{margin-top:8px;padding:13px}#recOv .claim.hidden{display:none}
 .inp{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:16px;font-weight:700;margin:6px 0}
 .codebox{font-size:30px;font-weight:900;letter-spacing:6px;text-align:center;padding:12px;border-radius:12px;background:rgba(255,210,122,.1);border:1px dashed #ffd27a;color:#ffd27a;margin:8px 0}
 .days{display:flex;gap:6px;justify-content:center;margin:12px 0}.days span{width:38px;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.07);font-size:11px;font-weight:800;color:#8fa0c8}.days span.on{background:#ff6a00;color:#fff}
@@ -304,6 +306,8 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
  <p class="fine">One of each per player. Ends January 2. In-game cash only, no real-world value. All sales final. 17+.</p></div></div>
 <div id="daily" class="overlay hidden"><div class="tcard"><h1 style="font-size:40px">DAY <span id="dDay">1</span> 🔥</h1><p class="sub">Daily streak bonus — come back every day, it keeps growing.</p>
  <div class="days" id="dDays"></div><p class="sub" style="font-size:20px;color:#5dff9a;font-weight:900" id="dRew"></p><button id="dBtn" class="big">COLLECT</button></div></div>
+<div id="recOv" class="overlay hidden"><div class="tcard"><h1 id="recH" style="font-size:38px"></h1><p class="sub" id="recSub"></p>
+ <div id="recList"></div><p id="recErr" role="alert"></p><button class="claim" id="recSave">SAVE MY NAME</button><button class="claim hidden" id="recMore" style="background:#2a2f4a"></button><button class="claim" id="recLater" style="background:#2a2f4a">NOT NOW</button></div></div>
 <div id="bust" class="overlay hidden">
   <div class="tcard">
     <h1 id="bustH">BUSTED</h1>
@@ -8021,17 +8025,56 @@ async function rpc(fn,args){const h={apikey:SB.key,'Content-Type':'application/j
  if(!r.ok)throw new Error((j&&(j.message||j.hint))||t||('HTTP '+r.status));return j;}
 function ids(){if(!S.pid){const u=()=>([1e7]+-1e3+-4e3+-8e3+-1e11).replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
   S.pid=(crypto.randomUUID?crypto.randomUUID():u());S.psec=Array.from(crypto.getRandomValues(new Uint8Array(24)),b=>b.toString(16).padStart(2,'0')).join('');save();}}
-let jTab='jobs',lbData=null,lbErr='',lbBusy=false,subT=20;
-async function loadLB(){lbBusy=true;lbErr='';try{lbData=await rpc('sh_top',{p_limit:50});}catch(e){lbErr='Leaderboard offline — try again soon.';}lbBusy=false;if(panelMode==='jobs')renderPanel();}
+let lbView='top',jTab='jobs',lbData=null,lbErr='',lbBusy=false,subT=20;
+async function loadLB(){lbBusy=true;lbErr='';try{lbData=await rpc('sh_top',{p_limit:100});}catch(e){lbErr='Leaderboard offline — try again soon.';}lbBusy=false;if(panelMode==='jobs')renderPanel();}
 async function submitScore(){if(!S.pname||!S.pid)return;try{const r=await rpc('sh_submit',{p_id:S.pid,p_secret:S.psec,p_earned:Math.floor(S.earned),p_turfs:S.turfs.length,p_rep:Math.floor(S.repTotal),p_city:S.city||0});
   if(r&&r.rank)S.rank=r.rank;if(r&&r.ref_bonus>0){addRep(50*r.ref_bonus);toast(`🤝 ${r.ref_bonus} friend${r.ref_bonus>1?'s':''} used your code · +⭐ ${50*r.ref_bonus} Rep`,'#ffd27a');cashSound();}save();}catch(e){}}
-async function register(name){ids();try{const r=await rpc('sh_register',{p_id:S.pid,p_secret:S.psec,p_name:name});S.pname=name;S.pcode=r.ref_code;save();toast('✅ You\'re on the board as '+name,'#5dff9a');await submitScore();loadLB();}
+async function register(name){ids();try{const r=await rpc('sh_register',{p_id:S.pid,p_secret:S.psec,p_name:name});S.pname=name;S.pcode=r.ref_code;save();toast('✅ You\'re on the board as '+name,'#5dff9a');await submitScore();S.lbBest=S.rank||99999;save();loadLB();}
  catch(e){const m=String(e.message||e);toast(/name_taken/.test(m)?'That name is taken':/bad_name/.test(m)?'2–16 letters/numbers only':'Couldn\'t connect — try again','#ff5c7a');}}
 async function useCode(code){if(!S.pname){toast('Pick your street name first (LEADERBOARD tab)','#ffd27a');return;}try{const ok=await rpc('sh_use_ref',{p_id:S.pid,p_secret:S.psec,p_code:code.toUpperCase().trim()});
   if(ok===true){S.refUsed=1;addRep(50);save();cashSound();toast('🤝 Code accepted · +⭐ 50 Rep','#ffd27a');renderPanel();}else toast('Code not valid (or already used one)','#ff5c7a');}catch(e){toast('Couldn\'t connect — try again','#ff5c7a');}}
 let jobsN=-1;function updateMeta(dt){if(!S.boatHint&&S.boat<0&&S.cash>=11000&&!seaMode){S.boatHint=1;save();toast('⚓ You can afford a boat! Tap the minimap until GPS says Harbor Dock','#40c4ff');}const mph=Math.abs(car.speed)*2;if(mph>=60)track('speed',Math.floor(mph));
- subT-=dt;if(subT<=0){subT=60;submitScore();}
+ subT-=dt;if(subT<=0){subT=60;submitScore().then(recCheck);}if(recPend)recTry();
  const n=jobsReady();if(n!==jobsN){jobsN=n;$('jobsBtn').innerHTML='📋 JOBS'+(n?`<i>${n}</i>`:'');}}
+/* ---- leaderboard rows + "you made the Top 10" pop-up ---- */
+const lbName=n=>String(n==null?'':n).replace(/[<>&"]/g,'');
+function lbRow(n,name,earned,me){return `<div class="lb ${me?'me':''}"><span class="rk">#${n}</span><span class="nm">${lbName(name)}</span><span class="vl">$${Number(earned).toLocaleString()}</span></div>`;}
+function lbRows(L,view){if(view==='rest')return L.length>10?L.slice(10,100).map((x,i)=>lbRow(i+11,x.name,x.earned,x.name===S.pname)).join(''):'<p class="note">Nobody in 11–100 yet. Those spots are open.</p>';
+ let h='';for(let i=0;i<10;i++)h+=L[i]?lbRow(i+1,L[i].name,L[i].earned,L[i].name===S.pname):`<div class="lb open"><span class="rk">#${i+1}</span><span class="nm">Open spot</span></div>`;return h;}
+const REC_MIN=10000;/* earn this much before the pop-up can show */
+let recPend=null,recL=[],recN=0,recT=0,recBusy=false,recSaved=false,recView='top';
+/* The server accepts at most $5M on a player's first post, so rank new players on that. */
+const recEarned=()=>S.pname?Math.floor(S.earned):Math.min(5e6,Math.floor(S.earned));
+const recRank=L=>L.filter(x=>x.name!==S.pname&&Number(x.earned)>=recEarned()).length+1;
+async function recCheck(){if(recPend||S.earned<REC_MIN||S.tut<9)return;
+ if(S.pname){if(!S.rank)return;if(S.lbBest==null){S.lbBest=S.rank;save();return;}if(S.rank>10||S.rank>=S.lbBest)return;}
+ let L;try{L=await rpc('sh_top',{p_limit:100});}catch(e){return;}if(!Array.isArray(L))return;const n=S.pname?S.rank:recRank(L);
+ if(n<=10){if(S.lbBest==null||n<S.lbBest)recPend={L,n};}
+ else if(!S.pname&&n<=100&&!S.lb100){S.lb100=1;save();toast(`🏆 You made the Top 100 at #${n} · add your name in JOBS → LEADERBOARD`,'#ffd27a');}}
+function recTry(){if(!running||paused||panelMode||cops.length||seaMode||heliMode||curDeal||raid||CHG)return;const p=recPend;recPend=null;
+ recL=p.L;recN=p.n;recSaved=false;recView='top';recT=performance.now();paused=true;for(const k in keys)keys[k]=0;document.querySelectorAll('#controls button').forEach(b=>b.classList.remove('on'));
+ S.lbBest=recN;save();recDraw();$('recOv').classList.remove('hidden');$('recOv').scrollTop=0;cashSound();}
+function recDraw(){const rest=recView==='rest';$('recH').innerHTML=recSaved?`YOU'RE <span>#${recN}</span>`:`NEW RECORD <span>#${recN}</span>`;
+ $('recSub').textContent=recSaved?(recN<=10?'Your name is on the board. Hold your spot.':'Your name is on the board. Keep earning to reach the Top 10.'):`You broke into the Top 10 with $${recEarned().toLocaleString()} earned. ${S.pname?'Keep your name or change it.':'Enter your name to claim the spot.'}`;
+ if(recSaved||rest)$('recList').innerHTML=lbRows(recL,recView);
+ else{const O=recL.filter(x=>x.name!==S.pname);O.splice(recN-1,0,null);let h='';for(let i=0;i<10;i++){const x=O[i];
+  h+=i===recN-1?`<div class="lb me"><span class="rk">#${i+1}</span><input id="recName" class="inp" maxlength="16" placeholder="Enter your name" autocomplete="off" autocapitalize="words" spellcheck="false" aria-label="Your street name" value="${lbName(S.pname||'')}"><span class="vl">$${recEarned().toLocaleString()}</span></div>`
+   :x?lbRow(i+1,x.name,x.earned):`<div class="lb open"><span class="rk">#${i+1}</span><span class="nm">Open spot</span></div>`;}$('recList').innerHTML=h;}
+ $('recErr').textContent='';$('recSave').classList.toggle('hidden',recSaved);$('recMore').classList.toggle('hidden',!recSaved);$('recMore').textContent=rest?'BACK TO TOP 10':'SEE PLAYERS 11–100';$('recLater').textContent=recSaved?'KEEP PLAYING':'NOT NOW';}
+async function recSave(){if(recBusy||recSaved)return;const v=($('recName').value||'').trim();
+ if(!/^[A-Za-z0-9_. -]{2,16}$/.test(v)){$('recErr').textContent='Use 2–16 letters or numbers.';return;}
+ recBusy=true;$('recSave').disabled=true;$('recSave').textContent='SAVING…';$('recErr').textContent='';
+ try{ids();const q=await rpc('sh_register',{p_id:S.pid,p_secret:S.psec,p_name:v});S.pname=v;S.pcode=q.ref_code;save();await submitScore();if(S.rank){recN=S.rank;S.lbBest=S.rank;save();}
+  try{const L=await rpc('sh_top',{p_limit:100});if(Array.isArray(L))recL=lbData=L;}catch(e){}
+  recSaved=true;cashSound();recDraw();}
+ catch(e){const m=String(e.message||e);$('recErr').textContent=/name_taken/.test(m)?'That name is taken. Try another one.':/bad_name/.test(m)?'Use 2–16 letters or numbers.':"Couldn't connect. Try again.";}
+ recBusy=false;$('recSave').disabled=false;$('recSave').textContent='SAVE MY NAME';}
+/* first half second is ignored so a tap meant for the driving controls can't press a button */
+const recOk=()=>performance.now()-recT>500;
+$('recSave').addEventListener('click',()=>{if(recOk())recSave();});
+$('recMore').addEventListener('click',()=>{recView=recView==='rest'?'top':'rest';recDraw();});
+$('recLater').addEventListener('click',()=>{if(!recOk()||recBusy)return;$('recOv').classList.add('hidden');paused=false;});
+$('recList').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='recName'){e.preventDefault();recSave();}});
 function renderJobs(){$('ptitle').textContent='JOBS & REP';
  $('ptabs').innerHTML=[['jobs','📋 JOBS'],['lb','🏆 LEADERBOARD'],['inv','🤝 INVITE']].map(([k,n])=>`<button data-t="${k}" class="${jTab===k?'on':''}">${n}</button>`).join('');
  $('pstats').innerHTML=`<span class="g">$${S.cash.toLocaleString()}</span><span style="color:#ffd27a;background:rgba(255,210,122,.12)">⭐ ${S.rep} Rep</span><span>🔥 Day ${S.daily.streak||1} streak</span>`;
@@ -8042,8 +8085,8 @@ function renderJobs(){$('ptitle').textContent='JOBS & REP';
  if(jTab==='lb'){if(!lbData&&!lbBusy&&!lbErr)loadLB();
   const reg=S.pname?`<p class="note" style="margin-top:0">You're <b style="color:#00e5ff">${S.pname}</b>${S.rank?` · rank #${S.rank}`:''}. Your total earnings post automatically every minute.</p>`
    :`<div class="mrow"><b>Get on the board</b><small>Pick a street name (2–16 letters/numbers)</small><input id="pname" class="inp" maxlength="16" placeholder="Street name"><button class="claim" data-reg="1">JOIN LEADERBOARD</button></div>`;
-  const rows=lbBusy?'<p class="note">Loading…</p>':lbErr?`<p class="note">${lbErr}</p>`:(lbData&&lbData.length?lbData.map((r,i)=>`<div class="lb ${r.name===S.pname?'me':''}"><span class="rk">#${i+1}</span><span class="nm">${String(r.name).replace(/[<>&]/g,'')}</span><span class="vl">$${Number(r.earned).toLocaleString()}</span></div>`).join(''):'<p class="note">No one on the board yet — be first.</p>');
-  $('pbody').innerHTML=reg+`<div class="sec"><h4>Top Hustlers · total earned</h4>${rows}</div><button class="claim" data-lbr="1" style="margin-top:10px;background:#2a2f4a">REFRESH</button>`;return;}
+  const rows=lbBusy&&!lbData?'<p class="note">Loading…</p>':lbErr?`<p class="note">${lbErr}</p>`:lbRows(lbData||[],lbView);
+  $('pbody').innerHTML=reg+`<div class="sec"><h4>${lbView==='top'?'Top 10':'Players 11–100'} · total earned</h4><div class="lbtabs"><button data-lbv="top" class="${lbView==='top'?'on':''}">TOP 10</button><button data-lbv="rest" class="${lbView==='rest'?'on':''}">11–100</button></div>${rows}</div><button class="claim" data-lbr="1" style="margin-top:10px;background:#2a2f4a">REFRESH</button>`;return;}
  const code=S.pcode||'';
  $('pbody').innerHTML=(code?`<div class="mrow"><b>Your invite code</b><div class="codebox">${code}</div><small>When a friend enters it, you both get <b>+⭐ 50 Rep</b>. No limit.</small><button class="claim" data-share="1" style="margin-top:8px">SHARE INVITE</button></div>`
    :`<div class="mrow"><b>Get your invite code</b><small>Join the leaderboard first (🏆 tab) — your code appears here.</small></div>`)
@@ -8232,6 +8275,7 @@ function pbClick(e){const b=e.target.closest('button');if(!b)return;if(bizClick(
  if(b.dataset.ibuy){islandBuy(b.dataset.ibuy,b.dataset.q);return;}
  if(b.dataset.home){if(seaMode){seaMode.phase='home';seaMode.spawnT=5;car.heading=-Math.PI/2;}closePanel();toast('⚓ Head back west to the Home Dock','#40c4ff');return;}
  if(b.dataset.reg){const v=($('pname').value||'').trim();if(v)register(v);return;}
+ if(b.dataset.lbv){lbView=b.dataset.lbv;renderPanel();return;}
  if(b.dataset.lbr){loadLB();renderPanel();return;}
  if(b.dataset.ref){const v=($('rcode').value||'').trim();if(v)useCode(v);return;}
  if(b.dataset.share){const txt=`I'm running the streets in Street Hustle 🏎💰 Use my code ${S.pcode} for +50 Rep.`;

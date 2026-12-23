@@ -9,7 +9,7 @@
  const game=()=>window.shPad?window.shPad.st():{running:false,paused:false};
  const CFG={
   main:{layers:'.overlay,#ageGate,#appGuide,#panel',extra:'',
-   back:{panel:'pclose',cshop:'cClose',holo:'hNo',narrOv:'narrDone',howOv:'howDone',narrOffer:'offNo',appGuide:'appClose',daily:'dBtn',bust:'bustBtn',adv:'advStay',diagOv:'diagClose'}},
+   back:{panel:'pclose',cshop:'cClose',holo:'hNo',narrOv:'narrDone',howOv:'howDone',narrOffer:'offNo',appGuide:'appClose',daily:'dBtn',recOv:'recLater',bust:'bustBtn',adv:'advStay',diagOv:'diagClose'}},
   box:{layers:'#menu,#result,#paused',extra:'#shgBack',back:{paused:'resume'},
    play:{0:'KeyJ',2:'KeyK',3:'KeyL',1:'KeyI',4:'KeyQ',5:'KeyE',6:'Space',7:'Space',9:'KeyP',12:'KeyW',13:'KeyS',14:'KeyA',15:'KeyD'},stick:1,
    help:n=>[[n.x,'Jab'],[ps?'□':'X','Cross'],[ps?'△':'Y','Hook'],[n.o,'Uppercut'],['L1 R1','Slip'],['L2 R2','Block']]},
