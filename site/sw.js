@@ -23,6 +23,8 @@ self.addEventListener('fetch', e => {
   const sameOrigin = url.origin === self.location.origin;
   if (!sameOrigin && !url.hostname.endsWith('cdnjs.cloudflare.com')) return;   // e.g. Supabase: never cached
 
+  if (sameOrigin && url.pathname.startsWith('/music/')) return;   // songs stream straight from the network
+
   const isPage = req.mode === 'navigate' || (sameOrigin && (url.pathname === '/' || url.pathname.endsWith('/index.html')));
   if (isPage) {
     e.respondWith(fetch(req).then(r => {

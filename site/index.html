@@ -7556,6 +7556,7 @@ addEventListener('pagehide',()=>{audioStale=true;});addEventListener('pageshow',
 if(navigator.audioSession)try{navigator.audioSession.type='playback';}catch(e){}
 setInterval(()=>{if(AC&&AC.state!=='running'&&!document.hidden&&running)wakeAudio();},2000);
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted&&AC){const old=AC;AC=null;eng=null;try{old.close();}catch(e){}audioStale=false;}initAudio();if(AC){if(AC.state!=='running')AC.resume();unlockTick();}});
+window.shState=()=>({running,paused,muted});
 let revT=0;
 function audioTick(t){if(!eng)return;const st=stats();const sp=Math.abs(car.speed);const gs=st.maxS/5;const gear=Math.min(4,Math.floor(sp/gs));const frac=(sp-gear*gs)/gs;
  revT=Math.max(0,revT-1/60);const rev=revT>0?Math.abs(Math.sin(revT*3.2)):0;
@@ -9339,7 +9340,7 @@ window.MODELS={chars:{},cars:{},anims:null};
     (e.g. a thumb resting on GAS/steer when a shop opens). Fire buttons from pointerup instead
     and swallow the duplicate native click that may follow. */
  (function(){
-  const SEL='#panel button,#deal button,.overlay button,#appGuide button,#title button,#bzArrow button,#ageGate button,#heliBtn,#qBtn,#muteBtn,#turfBtn,#bossBtn,#jobsBtn,#diagClr,#diagClose,#bzColBtn,#appBtn';
+  const SEL='#panel button,#deal button,.overlay button,#appGuide button,#title button,#bzArrow button,#radio button,#ageGate button,#heliBtn,#qBtn,#muteBtn,#turfBtn,#bossBtn,#jobsBtn,#diagClr,#diagClose,#bzColBtn,#appBtn';
   const downs=new Map();let lastFast=0;
   const pick=e=>{const b=e.target&&e.target.closest&&e.target.closest('button');return b&&b.matches(SEL)&&!b.disabled?b:null;};
   document.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')return;const b=pick(e);if(b)downs.set(e.pointerId,{b,x:e.clientX,y:e.clientY,t:performance.now()});},{passive:true,capture:true});
@@ -9393,6 +9394,7 @@ addEventListener('appinstalled',function(){t('install_pwa')});
 var ab=document.getElementById('appBtn');if(ab)ab.addEventListener('click',function(){t('install_click')});
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pk]');if(b)t('begin_checkout',{pack:b.dataset.pk})});
 })();</script>
+<script src="music.js"></script>
 </body>
 </html>
 
