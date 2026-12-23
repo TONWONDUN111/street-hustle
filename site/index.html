@@ -6575,7 +6575,7 @@ const SHOP={
  ]
 };
 SHOP.crew=[{k:'crew',l:'Ride-Along Crew · hangs out the window & shoots with you (+50% dmg)',opts:[o('Solo',0),o('Lookout · −25% deal heat',2500),o('Hustler · +15% deal pay',40000),o('Fixer · heat cools 2× faster',6000)]}];
-const COLOR_PRICE=60000;/* game-cash price of each gang color (= the smallest cash pack) */
+const COLOR_PRICE=60000;/* game-cash price of each gang color */
 const GCOLORS=[{n:'Green',hex:'#00ff88'},{n:'Cyan',hex:'#00e5ff'},{n:'Violet',hex:'#7c4dff'},{n:'Magenta',hex:'#ff00e0'},{n:'Teal',hex:'#00bfa5'},{n:'Coral',hex:'#ff8a80'},{n:'Maroon',hex:'#880e4f'},{n:'Navy',hex:'#0d47a1'},{n:'Shadow',hex:'#263238'}];
 function myCol(){const i=(S&&S.eq&&S.eq.gcol)|0;return (GCOLORS[i]||GCOLORS[0]).hex;}
 SHOP.crew.push({k:'gcol',l:'Gang Color · your turf rings, flags & crew wear it',sw:GCOLORS.map(c=>c.hex),opts:GCOLORS.map((c,i)=>o(c.n,i?COLOR_PRICE:0))});
@@ -9284,7 +9284,7 @@ $('startBtn').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspe
  setTimeout(()=>toast(invTotal()?'Find a buyer — look for the floating diamonds':'Head to the green STASH HOUSE ring','#39ff14'),400);});
 $('newBtn').addEventListener('click',()=>{if(!confirm('Erase your save and start over?'))return;window.__shReset=true;try{localStorage.removeItem('street_hustle_v1');localStorage.removeItem('street_hustle_v1_backup');}catch(e){}location.reload();});
 /* ================= CASH SHOP (real-money in-game cash · Stripe) ================= */
-const CPACKS=[['p1',1.29,60000],['p5',5.99,325000],['p10',11.99,1000000,'POPULAR'],['p20',19.99,2500000],['p30',29.99,4000000],['p50',49.99,9000000,'BEST VALUE']];
+const CPACKS=[['p1',1.29,150000],['p5',5.99,600000],['p10',11.99,1100000,'POPULAR'],['p20',19.99,2500000],['p30',29.99,4000000],['p50',49.99,9000000,'BEST VALUE']];
 let cshopPaused=false,cBusy=false;
 function openCashShop(){const el=$('cshop');$('cmsg').textContent='';
  $('cpacks').innerHTML=CPACKS.map(([k,pr,c,t])=>`<button class="pk" data-pk="${k}"><span>$${c.toLocaleString()}${t?`<span class="tag">${t}</span>`:''}<small>${Math.round(c/pr/1000)}K cash per $1</small></span><span class="pr">$${pr}</span></button>`).join('');
