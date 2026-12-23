@@ -6575,7 +6575,7 @@ const SHOP={
  ]
 };
 SHOP.crew=[{k:'crew',l:'Ride-Along Crew · hangs out the window & shoots with you (+50% dmg)',opts:[o('Solo',0),o('Lookout · −25% deal heat',2500),o('Hustler · +15% deal pay',40000),o('Fixer · heat cools 2× faster',6000)]}];
-const COLOR_PRICE=60000;/* game-cash price of each gang color (= the $0.99 pack) */
+const COLOR_PRICE=60000;/* game-cash price of each gang color (= the smallest cash pack) */
 const GCOLORS=[{n:'Green',hex:'#00ff88'},{n:'Cyan',hex:'#00e5ff'},{n:'Violet',hex:'#7c4dff'},{n:'Magenta',hex:'#ff00e0'},{n:'Teal',hex:'#00bfa5'},{n:'Coral',hex:'#ff8a80'},{n:'Maroon',hex:'#880e4f'},{n:'Navy',hex:'#0d47a1'},{n:'Shadow',hex:'#263238'}];
 function myCol(){const i=(S&&S.eq&&S.eq.gcol)|0;return (GCOLORS[i]||GCOLORS[0]).hex;}
 SHOP.crew.push({k:'gcol',l:'Gang Color · your turf rings, flags & crew wear it',sw:GCOLORS.map(c=>c.hex),opts:GCOLORS.map((c,i)=>o(c.n,i?COLOR_PRICE:0))});
@@ -7557,6 +7557,7 @@ if(navigator.audioSession)try{navigator.audioSession.type='playback';}catch(e){}
 setInterval(()=>{if(AC&&AC.state!=='running'&&!document.hidden&&running)wakeAudio();},2000);
 $('muteBtn').addEventListener('click',()=>{muted=!muted;$('muteBtn').textContent=muted?'🔇':'🔊';if(!muted&&AC){const old=AC;AC=null;eng=null;try{old.close();}catch(e){}audioStale=false;}initAudio();if(AC){if(AC.state!=='running')AC.resume();unlockTick();}});
 window.shState=()=>({running,paused,muted});
+window.shPad={st:()=>({running,paused,muted,sea:!!seaMode,ext:!!(CHG&&CHG.ext)}),pause(v){paused=!!v;if(v){car.speed*=1;for(const k in keys)keys[k]=0;}}};
 let revT=0;
 function audioTick(t){if(!eng)return;const st=stats();const sp=Math.abs(car.speed);const gs=st.maxS/5;const gear=Math.min(4,Math.floor(sp/gs));const frac=(sp-gear*gs)/gs;
  revT=Math.max(0,revT-1/60);const rev=revT>0?Math.abs(Math.sin(revT*3.2)):0;
@@ -8309,7 +8310,7 @@ var NARR=(function(){
  <li>Spend your cash at the <b>Garage</b> (blue ring) for speed and looks, and the <b>Armory</b> (red ring) for weapons.</li>
  <li>Selling raises your <b>heat</b>. Outrun the cops or hide in a <b>purple Hideout</b> ring for 3 seconds.</li>
  <li>When you're ready, take over <b>gang turf</b>, hire <b>CREW</b>, buy a boat at the <b>Harbor Dock</b>, and do daily <b>JOBS</b> for Rep.</li></ol>
- <h3>CONTROLS</h3><div class="ctl"><b>GAS / BRAKE</b><span>Drive and reverse</span><b>◀ ▶</b><span>Steer</span><b>N₂O</b><span>Nitro boost</span><b>FIRE</b><span>Shoot your weapon</span><b>HOP</b><span>Shows up when you can hop</span><b>Minimap</b><span>Tap it for GPS to the Harbor Dock</span><b>🎙</b><span>Narrator settings</span><b>Keyboard</b><span>WASD / arrows, Shift = N₂O, Space = e-brake, F = fire, E = sell, Q = pass</span><b>Controller</b><span>PlayStation and Xbox controllers work too</span></div>
+ <h3>CONTROLS</h3><div class="ctl"><b>GAS / BRAKE</b><span>Drive and reverse</span><b>◀ ▶</b><span>Steer</span><b>N₂O</b><span>Nitro boost</span><b>FIRE</b><span>Shoot your weapon</span><b>HOP</b><span>Shows up when you can hop</span><b>Minimap</b><span>Tap it for GPS to the Harbor Dock</span><b>🎙</b><span>Narrator settings</span><b>Keyboard</b><span>WASD / arrows, Shift = N₂O, Space = e-brake, F = fire, E = sell, Q = pass</span><b>Controller: driving</b><span>R2 gas, L2 brake, left stick steers, R1 shoot, L1 nitro, ✕ sell, ○ pass, □ e-brake, △ hop, SHARE helicopter (✕ up, ○ down)</span><b>Controller: menus</b><span>OPTIONS opens the menu. Arrows move, ✕ selects, ○ goes back, L1 / R1 switch tabs, right stick scrolls</span></div>
  <h3>THE CITY</h3><ul id="howCity">${titleList}</ul>
  <div class="nbtns" style="display:flex;gap:8px;margin-top:14px"><button id="howRead" class="ntog on" style="flex:1;padding:12px">🔊 READ IT TO ME</button><button id="howStop" class="ntog" style="flex:1;padding:12px">⏹ STOP</button></div>
  <button id="howDone" class="big" style="margin-top:12px">GOT IT</button></div>`;
@@ -8557,20 +8558,18 @@ function updateGuns(dt){fireCD-=dt;noAmmoT-=dt;updateRockets(dt);updateSpin(dt);
 
 /* ================= GAMEPAD (PS5 DualSense / Xbox / any standard controller) ================= */
 const GPAD={on:false,steer:0,prev:{},idx:-1};
-const PADMAP={0:['KeyE','e'],1:['KeyQ','q'],2:['Space',' '],3:['KeyH','h'],4:['ShiftLeft','Shift'],5:['KeyF','f'],6:['ArrowDown','ArrowDown'],7:['ArrowUp','ArrowUp'],8:['KeyG','g'],9:['Escape','Escape'],12:['ArrowUp','ArrowUp'],13:['ArrowDown','ArrowDown'],14:['ArrowLeft','ArrowLeft'],15:['ArrowRight','ArrowRight']};
+const PADMAP={0:['KeyE','e'],1:['KeyQ','q'],2:['Space',' '],3:['KeyH','h'],4:['ShiftLeft','Shift'],5:['KeyF','f'],6:['ArrowDown','ArrowDown'],7:['ArrowUp','ArrowUp'],8:['KeyG','g'],12:['ArrowUp','ArrowUp'],13:['ArrowDown','ArrowDown'],14:['ArrowLeft','ArrowLeft'],15:['ArrowRight','ArrowRight']};
 function padKey(code,key,down){try{document.body.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{code,key,bubbles:true,cancelable:true}));}catch(e){}}
-addEventListener('gamepadconnected',e=>{GPAD.idx=e.gamepad.index;toast('🎮 Controller connected · RT gas · LT brake · RB shoot · A sell','#9eefff');});
+addEventListener('gamepadconnected',e=>{GPAD.idx=e.gamepad.index;const px=!/xbox|xinput|045e/i.test(e.gamepad.id);toast(px?'Controller connected · R2 gas · L2 brake · R1 shoot · OPTIONS for menu':'Controller connected · RT gas · LT brake · RB shoot · MENU for menu','#9eefff');});
 addEventListener('gamepaddisconnected',()=>{GPAD.on=false;GPAD.steer=0;for(const c in GPAD.prev)if(GPAD.prev[c]){const m=Object.values(PADMAP).find(x=>x[0]===c)||[c,c];padKey(c,m[1],false);}GPAD.prev={};toast('🎮 Controller disconnected','#ff8a80');});
 function padPoll(){if(!navigator.getGamepads)return;let gp=null;try{const L=navigator.getGamepads();gp=(GPAD.idx>=0&&L[GPAD.idx])||[...L].find(g=>g&&g.connected);}catch(e){return;}
  if(!gp){GPAD.on=false;GPAD.steer=0;return;}GPAD.on=true;const ax=gp.axes[0]||0;GPAD.steer=Math.abs(ax)>.18?ax:0;
- const want={};const B=gp.buttons;
- for(const i in PADMAP){const b=B[i];if(!b)continue;const v=typeof b==='object'?(b.pressed||b.value>.35):b>.5;if(v)want[PADMAP[i][0]]=PADMAP[i][1];}
- if(ax<-.55)want.ArrowLeft='ArrowLeft';if(ax>.55)want.ArrowRight='ArrowRight';const ay=gp.axes[1]||0;
- if(panelMode||!running){if(ay<-.6)want.ArrowUp='ArrowUp';if(ay>.6)want.ArrowDown='ArrowDown';}
+ const inMenu=!!(window.PAD&&PAD.menu),blk=(window.PAD&&PAD.block)||{};if(inMenu)GPAD.steer=0;const want={};const B=inMenu?[]:gp.buttons;
+ for(const i in PADMAP){const b=B[i];if(!b||blk[i])continue;const v=typeof b==='object'?(b.pressed||b.value>.35):b>.5;if(v)want[PADMAP[i][0]]=PADMAP[i][1];}
+ if(!inMenu){if(ax<-.55)want.ArrowLeft='ArrowLeft';if(ax>.55)want.ArrowRight='ArrowRight';}
  for(const c in want)if(!GPAD.prev[c])padKey(c,want[c],true);
  for(const c in GPAD.prev)if(GPAD.prev[c]&&!want[c])padKey(c,GPAD.prev[c],false);
- const nx={};for(const c in want)nx[c]=want[c];GPAD.prev=nx;
- if(!running&&want.KeyE&&!GPAD.startLatch){GPAD.startLatch=1;const sb=$('startBtn');if(sb&&sb.offsetParent)sb.click();}if(!want.KeyE)GPAD.startLatch=0;}
+ const nx={};for(const c in want)nx[c]=want[c];GPAD.prev=nx;}
 
 /* ================= CAMERA ================= */
 function camClear(cx,cz,dx,dz,CD){let best=CD;const near=[];for(const b of BLDS){if(b.h<3)continue;if(cx<b.x0-CD-2||cx>b.x1+CD+2||cz<b.z0-CD-2||cz>b.z1+CD+2)continue;near.push(b);}
@@ -9248,7 +9247,7 @@ $('startBtn').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspe
  setTimeout(()=>toast(invTotal()?'Find a buyer — look for the floating diamonds':'Head to the green STASH HOUSE ring','#39ff14'),400);});
 $('newBtn').addEventListener('click',()=>{if(!confirm('Erase your save and start over?'))return;window.__shReset=true;try{localStorage.removeItem('street_hustle_v1');localStorage.removeItem('street_hustle_v1_backup');}catch(e){}location.reload();});
 /* ================= CASH SHOP (real-money in-game cash · Stripe) ================= */
-const CPACKS=[['p1',.99,60000],['p5',4.99,325000,'POPULAR'],['p10',9.99,700000],['p20',19.99,1500000,'BEST VALUE'],['p50',49.99,4000000,'KINGPIN']];
+const CPACKS=[['p1',1.29,60000],['p5',5.99,325000,'POPULAR'],['p10',11.99,700000],['p20',24.99,1500000,'BEST VALUE'],['p50',59.99,4000000,'KINGPIN']];
 let cshopPaused=false,cBusy=false;
 function openCashShop(){const el=$('cshop');$('cmsg').textContent='';
  $('cpacks').innerHTML=CPACKS.map(([k,pr,c,t])=>`<button class="pk" data-pk="${k}"><span>$${c.toLocaleString()}${t?`<span class="tag">${t}</span>`:''}<small>${Math.round(c/pr/1000)}K cash per $1</small></span><span class="pr">$${pr}</span></button>`).join('');
@@ -9395,6 +9394,7 @@ var ab=document.getElementById('appBtn');if(ab)ab.addEventListener('click',funct
 document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-pk]');if(b)t('begin_checkout',{pack:b.dataset.pk})});
 })();</script>
 <script src="music.js"></script>
+<script src="pad.js"></script>
 </body>
 </html>
 
