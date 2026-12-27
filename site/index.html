@@ -229,7 +229,7 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
 #cshop .pk .pr{padding:8px 14px;border-radius:10px;background:linear-gradient(135deg,#00c853,#00a152);font-size:15px}
 #cshop .pk .tag{font-size:10px;color:#111;background:#ffd27a;border-radius:6px;padding:2px 6px;margin-left:6px;vertical-align:middle}
 #cshop{background:rgba(4,6,16,.97);z-index:30}
-#holo{background:rgba(4,6,16,.94);z-index:29}#holo .big{display:block;width:100%;margin:10px 0}#holo #hBuy{background:linear-gradient(135deg,#00c853,#00a152);color:#fff}#holo #hBuy.hidden{display:none}#holo #hFree:disabled{opacity:.5}#holo .fine{font-size:11px;color:#8fa0c8;margin-top:8px}
+#holo{background:rgba(4,6,16,.94);z-index:29}#holo .big{display:block;width:100%;margin:10px 0}#holo #hBuy{background:linear-gradient(135deg,#00c853,#00a152);color:#fff}#holo #hBuy.hidden{display:none}.emf.hidden{display:none}.emf input{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:14px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.5);color:#fff;font:700 16px system-ui,-apple-system,sans-serif}.emf input:focus{outline:2px solid #00ff88;border-color:#00ff88}.emf .big{display:block;width:100%;margin:0 0 6px;font-size:18px}.emf .big:disabled{opacity:.5}.emf .fine a{color:#9eefff}#holo .fine{font-size:11px;color:#8fa0c8;margin-top:8px}
 #cshop .fine{font-size:11px;color:#8fa0c8;margin-top:6px}#cshop .fine a{color:#9eefff}
 #cRest{margin:4px 0 6px;text-align:left;font-size:12px;color:#c8d2ee}#cRest .rc{display:flex;gap:6px;align-items:center;margin-top:4px}#cRest code{flex:1;font:11px/1.3 ui-monospace,Menlo,monospace;word-break:break-all;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;color:#9eefff;-webkit-user-select:all;user-select:all}#cRest input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff}#cRest .sm{border:0;border-radius:9px;padding:9px 12px;font-weight:900;font-size:12px;background:#00c853;color:#fff;white-space:nowrap}#cRest .lk{background:none;border:0;color:#9eefff;text-decoration:underline;font-size:12px;padding:6px 0}
 #cClose{display:block;width:100%;margin:16px 0 6px;min-height:56px;padding:0 18px;border:0;border-radius:12px;background:#e2262f;color:#fff;font:22px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.55);cursor:pointer;touch-action:manipulation}
@@ -298,12 +298,12 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
 <div id="chModal" class="overlay hidden"><div class="tcard"><h1 id="chH">CHALLENGE</h1><p class="sub" id="chText"></p><div id="chType" class="chrow"></div><div class="chlbl">STAKES</div><div id="chStakes" class="chrow chcol"></div><p id="chRisk" class="chrisk"></p><button id="chAcc" class="big">ACCEPT</button><button id="chDec" class="big chdec">DECLINE</button></div></div>
 <div id="chGame" class="hidden"><canvas id="chCv"></canvas><button id="chCam">🎥</button><div id="chCtl"></div></div>
 <div id="adv" class="overlay hidden"><div class="tcard"><h1 style="color:#00e5ff">CITY <span>RUN</span> 🏆</h1><p class="sub" id="advText"></p><button id="advBtn" class="big">NEXT CITY ▸</button><button id="advStay" class="link">Stay here for now</button></div></div>
-<div id="holo" class="overlay hidden"><div class="tcard"><h1 style="font-size:38px">HOLIDAY <span>SPECIAL</span></h1><p class="sub">Start with <b>$1,000,000</b> for $1.29. Claim your free $500,000, then grab $500,000 more.</p>
- <button id="hFree" class="big">CLAIM FREE $500,000</button>
+<div id="holo" class="overlay hidden"><div class="tcard"><h1 style="font-size:38px" id="hHead"></h1><p class="sub" id="hSub"></p>
+ <form class="emf" id="hEmForm" novalidate><input id="hEmIn" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Your email" aria-label="Your email"><button type="submit" class="big" id="hEmGo">GET FREE $500,000</button><p class="fine">By tapping, you join the Street Hustle Gang email list for game news and bonus codes. Unsubscribe anytime. One bonus per person. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p></form>
  <button id="hBuy" class="big" data-pk="h1">GET $500,000 FOR $1.29</button>
  <p class="sub" id="hMsg" style="min-height:18px"></p>
  <button id="hNo" class="link">MAYBE LATER</button>
- <p class="fine">One of each per player. Ends January 2. In-game cash only, no real-world value. All sales final. 17+.</p></div></div>
+ <p class="fine" id="hFine"></p></div></div>
 <div id="daily" class="overlay hidden"><div class="tcard"><h1 style="font-size:40px">DAY <span id="dDay">1</span> 🔥</h1><p class="sub">Daily streak bonus — come back every day, it keeps growing.</p>
  <div class="days" id="dDays"></div><p class="sub" style="font-size:20px;color:#5dff9a;font-weight:900" id="dRew"></p><button id="dBtn" class="big">COLLECT</button></div></div>
 <div id="recOv" class="overlay hidden"><div class="tcard"><h1 id="recH" style="font-size:38px"></h1><p class="sub" id="recSub"></p>
@@ -9577,13 +9577,13 @@ $('startBtn').addEventListener('click',()=>{initAudio();if(AC&&AC.state==='suspe
 $('newBtn').addEventListener('click',()=>{if(!confirm('Erase your save and start over?'))return;window.__shReset=true;try{localStorage.removeItem('street_hustle_v1');localStorage.removeItem('street_hustle_v1_backup');}catch(e){}location.reload();});
 /* ================= CASH SHOP (real-money in-game cash · Stripe) ================= */
 const CPACKS=[['p1',1.29,150000],['p5',5.99,666000],['p10',11.99,1300000,'POPULAR'],['p20',19.99,2500000],['p30',29.99,4000000],['p50',49.99,9000000,'BEST VALUE']];
-/* Holiday special through Jan 2 (Denver): $1.29 = $500K once per player (server enforces), plus the free SHG500K code. */
+/* Holiday special through Jan 2 (Denver): $1.29 = $500K once per player (server enforces), plus $500K free for an email. Code SHG500K is the same free bonus. */
 const HPACK=['h1',1.29,500000,'HOLIDAY'],HOL_END=Date.UTC(2027,0,3,7),HOL_CODE='SHG500K';
 const holOn=()=>Date.now()<HOL_END,holBuy=()=>holOn()&&!S.holPaid;
 let cshopPaused=false,cBusy=false;
 function openCashShop(){const el=$('cshop');$('cmsg').textContent='';
  $('cpacks').innerHTML=(holBuy()?[HPACK].concat(CPACKS.slice(1).map(p=>p[3]==='BEST VALUE'?p.slice(0,3):p)):CPACKS).map(([k,pr,c,t])=>`<button class="pk" data-pk="${k}"><span>$${c.toLocaleString()}${t?`<span class="tag">${t}</span>`:''}<small>${Math.round(c/pr/1000)}K cash per $1${k==='h1'?' · one per player · ends Jan 2':''}</small></span><span class="pr">$${pr}</span></button>`).join('');
- if(running&&!paused){paused=true;cshopPaused=true;}el.classList.remove('hidden');renderRestore();claimPaid();}
+ holDraw();if(running&&!paused){paused=true;cshopPaused=true;}el.classList.remove('hidden');renderRestore();claimPaid();}
 function closeCashShop(){$('cshop').classList.add('hidden');if(cshopPaused){paused=false;cshopPaused=false;}}
 async function buyPack(k){if(cBusy)return;cBusy=true;ids();const say2=t=>{$('cmsg').textContent=t;$('hMsg').textContent=t;};say2('Opening secure checkout…');
  try{const r=await fetch('/api/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({pid:S.pid,secret:S.psec,pack:k})});const j=await r.json().catch(()=>({}));
@@ -9612,13 +9612,25 @@ async function redeemGift(raw){const m=t=>{$('cmsg').textContent=t;$('hMsg').tex
  if(code===HOL_CODE&&n>=0){S.holFree=1;save();holDraw();}
  if(n>0){S.cash+=n;save();cashSound();m('');toast(`🎁 Gift code redeemed · +$${n.toLocaleString()}`,'#5dff9a');const i=$('cGiftIn');if(i)i.value='';if(typeof renderPanel==='function'&&panelMode)try{renderPanel();}catch(e){}return;}
  m(n===0?'That code was already used.':'Code not found — check it and try again.');}
-/* Holiday pop-up: title screen, once a day, after the age gate, until both offers are used */
-function holDraw(){const f=!!S.holFree,b=!!S.holPaid;$('hFree').disabled=f;$('hFree').textContent=f?'FREE $500,000 CLAIMED':'CLAIM FREE $500,000';
- $('hBuy').classList.toggle('hidden',b);$('hNo').textContent=f||b?'BACK TO THE STREETS':'MAYBE LATER';}
-function holShow(){if(!holOn()||running||(S.holFree&&S.holPaid))return;let d='';try{d=localStorage.getItem('sh_hol');}catch(e){}if(d===today())return;
+/* Bonus pop-up: title screen, once a day, after the age gate, until the offers are used */
+function holDraw(){const f=!!S.holFree,b=!holBuy();$('hEmForm').classList.toggle('hidden',f);$('cEmForm').classList.toggle('hidden',f);
+ $('hHead').innerHTML=holOn()?'HOLIDAY <span>SPECIAL</span>':'FREE <span>$500,000</span>';
+ $('hSub').innerHTML=f?(b?'Your free $500,000 is in your pocket.':'Your free $500,000 is in. Grab <b>$500,000 more</b> for $1.29.'):b?'Drop your email and start with <b>$500,000</b> in game cash.':'Start with <b>$1,000,000</b> for $1.29. Drop your email for a free $500,000, then grab $500,000 more.';
+ $('hFine').textContent=(b?'':'Holiday pack: one per player, ends January 2. All sales final. ')+'In-game cash only, no real-world value. 17+.';
+ $('hBuy').classList.toggle('hidden',b);$('hNo').textContent=f?'BACK TO THE STREETS':'NO THANKS, JUST PLAY';}
+/* free $500K for joining the email list (server enforces once per player and per email) */
+let emBusy=false;
+async function emailBonus(inp,go){if(emBusy)return;const m=t=>{$('cmsg').textContent=t;$('hMsg').textContent=t;},e=String(inp.value||'').trim();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)){m('Enter a real email address.');inp.focus();return;}
+ ids();emBusy=true;go.disabled=true;m('Adding your cash…');let n=null;try{n=Number(await rpc('sh_claim_email',{p_id:S.pid,p_secret:S.psec,p_email:e}));}catch(_){}emBusy=false;go.disabled=false;
+ if(n===null||!isFinite(n)){m('No connection — try again.');return;}
+ if(n>0){S.cash+=n;S.holFree=1;save();cashSound();inp.value='';inp.blur();holDraw();m(`You're in! +$${n.toLocaleString()} added to your cash.`);toast(`+$${n.toLocaleString()} · welcome to the gang`,'#5dff9a');if(typeof renderPanel==='function'&&panelMode)try{renderPanel();}catch(_){}return;}
+ if(n===0){S.holFree=1;save();holDraw();m('You already got your free $500,000.');return;}
+ m(n===-3?'That email already got the bonus. Try a different one.':n===-2?'That email doesn\'t look right. Check it and try again.':'Couldn\'t add it — try again.');}
+for(const k of['hEm','cEm'])$(k+'Form').addEventListener('submit',e=>{e.preventDefault();emailBonus($(k+'In'),$(k+'Go'));});
+function holShow(){if(running||(S.holFree&&!holBuy()))return;let d='';try{d=localStorage.getItem('sh_hol');}catch(e){}if(d===today())return;
  const g=$('ageGate');if((g&&!g.classList.contains('hidden')&&getComputedStyle(g).display!=='none')||$('startBtn').disabled||[...document.querySelectorAll('.overlay')].some(o=>o.id!=='title'&&o.id!=='holo'&&!o.classList.contains('hidden'))){setTimeout(holShow,900);return;}
  try{localStorage.setItem('sh_hol',today());}catch(e){}$('hMsg').textContent='';holDraw();$('holo').classList.remove('hidden');}
-$('hFree').addEventListener('click',()=>redeemGift(HOL_CODE));
 $('hNo').addEventListener('click',()=>$('holo').classList.add('hidden'));
 if(!/[?&]paid=/.test(location.search))setTimeout(holShow,900);
 let restBusy=false;
@@ -9726,6 +9738,7 @@ window.MODELS={chars:{},cars:{},anims:null};
 })();
 </script>
 <div id="cshop" class="overlay hidden"><div class="tcard"><h1 style="font-size:38px">CASH <span>SHOP</span> 💵</h1><p class="sub">Stack paper fast — dream cars, boats, businesses and the Nightclub.</p>
+ <form class="emf" id="cEmForm" novalidate><input id="cEmIn" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="254" placeholder="Your email" aria-label="Your email"><button type="submit" class="big" id="cEmGo">JOIN &amp; GET FREE $500,000</button><p class="fine">By tapping, you join the Street Hustle Gang email list for game news and bonus codes. Unsubscribe anytime. One bonus per person. <a href="/privacy" target="_blank" rel="noopener">Privacy</a></p></form>
  <div id="cpacks"></div><p class="sub" id="cmsg" style="min-height:18px"></p>
  <div id="cRest"></div>
  <button id="cClose" class="big">⬅ BACK TO THE STREETS</button>
