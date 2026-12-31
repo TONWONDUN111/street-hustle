@@ -233,11 +233,26 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
 #cshop .fine{font-size:11px;color:#8fa0c8;margin-top:6px}#cshop .fine a{color:#9eefff}
 #cRest{margin:4px 0 6px;text-align:left;font-size:12px;color:#c8d2ee}#cRest .rc{display:flex;gap:6px;align-items:center;margin-top:4px}#cRest code{flex:1;font:11px/1.3 ui-monospace,Menlo,monospace;word-break:break-all;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.15);border-radius:8px;padding:6px 8px;color:#9eefff;-webkit-user-select:all;user-select:all}#cRest input{flex:1;min-width:0;font:13px ui-monospace,Menlo,monospace;padding:9px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.5);color:#fff}#cRest .sm{border:0;border-radius:9px;padding:9px 12px;font-weight:900;font-size:12px;background:#00c853;color:#fff;white-space:nowrap}#cRest .lk{background:none;border:0;color:#9eefff;text-decoration:underline;font-size:12px;padding:6px 0}
 #cClose{display:block;width:100%;margin:16px 0 6px;min-height:56px;padding:0 18px;border:0;border-radius:12px;background:#e2262f;color:#fff;font:22px/1 Anton,Impact,sans-serif;letter-spacing:.03em;text-decoration:none;box-shadow:0 6px 22px rgba(0,0,0,.55);cursor:pointer;touch-action:manipulation}
+/* My Ride */
+#careline{font-size:12px;color:#ff9cc0;font-weight:800;margin-top:1px;white-space:nowrap}
+.careCard{padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(255,45,117,.2),rgba(255,45,117,.05));border:1px solid rgba(255,120,170,.35);margin-bottom:12px}
+.careCard .cn{font:italic 900 30px/1.05 system-ui,-apple-system,sans-serif;letter-spacing:1px}.careCard .ct{color:#ff9cc0;font-weight:800;font-size:13px;margin:4px 0 8px}.careCard small{font-size:12px;color:#c8d2ee}.careCard .cq{margin:8px 0 0;font-size:15px;line-height:1.4;font-style:italic}
+.mbar.bond i{background:linear-gradient(90deg,#ff2d75,#ff9cc0)}
+.cm{display:grid;grid-template-columns:78px 1fr;gap:2px 10px;align-items:center;margin-bottom:10px;font-weight:800;font-size:14px}.cm .mbar{margin:0}.cm small{grid-column:2;font-size:12px;color:#a9b6d8;font-weight:700}
+.cb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cb .claim,.cnr .claim{width:100%;min-height:48px;margin:0}.cnr .inp{margin-bottom:8px;text-transform:uppercase}
+.days span{text-align:center}.cs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.cs span{font-size:12px;color:#a9b6d8}.cs b{display:block;font-size:19px;color:#fff}
+.cr2{display:flex;gap:10px;align-items:baseline;padding:7px 0;font-size:13px;color:#a9b6d8}.cr2 b{width:20px;text-align:center;flex:none}.cr2.got{color:#fff}.cr2.got b{color:#5dff9a}
+#careOv{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom));z-index:8;touch-action:none;user-select:none;-webkit-user-select:none;overflow:hidden}#careOv.hidden{display:none}
+#careOv .ch,#careOv .cf{width:100%;max-width:440px;background:rgba(8,10,20,.86);border-radius:16px;padding:12px 16px;text-align:center}#careOv .ch{pointer-events:none}#careOv h2{font:italic 900 24px/1.1 system-ui,-apple-system,sans-serif;margin:0}#careOv p{margin:6px 0 10px;font-size:14px;line-height:1.35;color:#dbe3f7}#careOv .mbar{margin:0}#careOv .big{width:100%;margin:0}#careOv .link{min-height:44px;margin:0}
+#careG{display:none;position:relative;height:40px;border-radius:10px;background:#1b2036;margin-bottom:12px;overflow:hidden}#careOv.tune #careG{display:block}#careZ{position:absolute;top:0;bottom:0;background:#19c765}#careN{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:#fff}
+body.caring #hud,body.caring #radio,body.caring #tutBox,body.caring #tutArrow,body.caring #raidArrow,body.caring #bzArrow,body.caring #heliBtn{visibility:hidden}
+#dRide{margin:0 0 14px;padding:12px 14px;border-radius:12px;background:rgba(255,45,117,.12);border:1px solid rgba(255,120,170,.3)}#dRide.hidden{display:none}#dRide p{margin:4px 0 2px;font-size:14px;font-style:italic}#dRide .link{min-height:44px;margin:0;color:#ff9cc0;font-weight:800}
+@media (orientation:landscape) and (max-height:520px){#careOv{padding-top:8px;padding-bottom:8px}#careOv .ch,#careOv .cf{padding:7px 12px}#careOv h2{font-size:17px}#careOv p{margin:2px 0 5px;font-size:12px}#careOv .cf{display:grid;grid-template-columns:1fr auto;gap:0 10px;align-items:center}#careG{grid-column:1/-1;height:26px;margin-bottom:6px}#careOv .big{padding:10px}}
 </style>
 </head>
 <body>
 <div id="hud">
-  <div id="stats" class="glass"><div id="cash">$0</div><div id="repline"></div><div id="stars"></div><div class="heatbar"><i id="heat"></i></div><div class="hbar"><i id="carhp"></i></div><div id="inv"></div><div id="gunline"></div><div id="turfline"></div></div>
+  <div id="stats" class="glass"><div id="cash">$0</div><div id="repline"></div><div id="careline"></div><div id="stars"></div><div class="heatbar"><i id="heat"></i></div><div class="hbar"><i id="carhp"></i></div><div id="inv"></div><div id="gunline"></div><div id="turfline"></div></div>
   <div id="speedo" class="glass"><div id="mph">0</div><small>MPH</small><div id="hpline"></div><div class="nbar" id="nwrap"><i id="nitro"></i></div></div>
   <canvas id="map" width="150" height="150" class="glass" style="cursor:pointer" title="Tap to switch GPS"></canvas>
   <button id="qBtn" aria-label="Graphics quality">HI</button><button id="muteBtn" aria-label="Mute">🔊</button><button id="turfBtn" class="hidden">🏴 CREW</button><button id="bossBtn" class="hidden">⚔ BOSS</button><button id="jobsBtn">📋 JOBS</button><button id="cashBtn">💵 CASH</button>
@@ -261,6 +276,8 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
   <div id="pstats"></div>
   <div id="pbody"></div>
 </div>
+<div id="careOv" class="overlay hidden"><div class="ch"><h2 id="careT"></h2><p id="careM" aria-live="polite"></p><div class="mbar"><i id="careBar"></i></div></div>
+ <div class="cf"><div id="careG"><i id="careZ"></i><b id="careN"></b></div><button id="careGo" class="big"></button><button id="careX" class="link">NOT NOW</button></div></div>
 <div id="controls">
   <div class="cl"><button data-k="left">◀</button><button data-k="right">▶</button></div>
   <div class="cr"><button data-k="fire" id="fbtn">FIRE</button><button data-k="nitro" id="nbtn">N₂O</button><button data-k="down">BRAKE</button><button data-k="up">GAS</button></div>
@@ -305,7 +322,7 @@ body.touch #panel,body.touch .glass{-webkit-backdrop-filter:none;backdrop-filter
  <button id="hNo" class="link">MAYBE LATER</button>
  <p class="fine" id="hFine"></p></div></div>
 <div id="daily" class="overlay hidden"><div class="tcard"><h1 style="font-size:40px">DAY <span id="dDay">1</span> 🔥</h1><p class="sub">Daily streak bonus — come back every day, it keeps growing.</p>
- <div class="days" id="dDays"></div><p class="sub" style="font-size:20px;color:#5dff9a;font-weight:900" id="dRew"></p><button id="dBtn" class="big">COLLECT</button></div></div>
+ <div class="days" id="dDays"></div><p class="sub" style="font-size:20px;color:#5dff9a;font-weight:900" id="dRew"></p><div id="dRide" class="hidden"><b id="dRideT"></b><p id="dRideQ"></p><button id="dRideB" class="link">COLLECT + GPS TO THE GARAGE ▸</button></div><button id="dBtn" class="big">COLLECT</button></div></div>
 <div id="recOv" class="overlay hidden"><div class="tcard"><h1 id="recH" style="font-size:38px"></h1><p class="sub" id="recSub"></p>
  <div id="recList"></div><p id="recErr" role="alert"></p><button class="claim" id="recSave">SAVE MY NAME</button><button class="claim hidden" id="recMore" style="background:#2a2f4a"></button><button class="claim" id="recLater" style="background:#2a2f4a">NOT NOW</button></div></div>
 <div id="bust" class="overlay hidden">
@@ -6682,9 +6699,33 @@ setInterval(save,5000);
 ['pagehide','beforeunload'].forEach(ev=>addEventListener(ev,save));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save();});
 
-function stats(){const e=S.eq;const hp=150+[0,40,90,160][e.engine]+[0,60,130,200][e.turbo]+[0,120,180][e.super];
+/* ================= MY RIDE: care + bond. One record per ride (keyed by model). Nothing here can drop a ride below its normal
+   stats: a cared-for ride earns bonuses, a neglected one just looks dirty, so time away is never punished ================= */
+const CARE_LV=[0,40,110,210,340,500,700,950,1250,1600];
+const CARE_RW=['Custom name plate','Blacked-out plate','Hand wax · dirt builds 25% slower','Says hello · lights and horn when you start','Living underglow · breathes in your color','Loyal · takes 5% less damage','Chrome plate','Showpiece · clean bonus goes from +5% to +8% deal pay','Hand wax II · dirt builds 50% slower','LEGEND · gold plate and gold sparkle'];
+const CARE_T=['New Ride','Daily Driver','Road Dog','Right Hand','Ride or Die','Loyal','Family','Showpiece','Icon','LEGEND'];
+const careNum=(v,d,a,b)=>typeof v==='number'&&isFinite(v)?clamp(v,a,b):d;
+const careName=s=>String(s==null?'':s).toUpperCase().replace(/[^A-Z0-9 .'-]/g,'').replace(/\s+/g,' ').trim().slice(0,10);
+function careFix(){const c=S.care=(S.care&&typeof S.care==='object'&&!Array.isArray(S.care))?S.care:{};
+ if(!c.rides||typeof c.rides!=='object'||Array.isArray(c.rides))c.rides={};if(!c.st||typeof c.st!=='object')c.st={n:0,last:''};c.st.n=careNum(c.st.n,0,0,1e5)|0;c.st.last=String(c.st.last||'');
+ for(const k in c.rides){const r=c.rides[k];if(!r||typeof r!=='object'){delete c.rides[k];continue;}
+  r.n=careName(r.n);r.b=careNum(r.b,0,0,1e6);r.cl=careNum(r.cl,60,0,100);r.tu=careNum(r.tu,70,0,100);r.t=careNum(r.t,Date.now(),0,1e15);for(const q of['u','deals','w','tn','esc'])r[q]=careNum(r[q],0,0,1e12);if(!r.day||typeof r.day!=='object')r.day={d:''};}}
+careFix();
+function careRide(){const m=S.eq.model|0,c=S.care;let r=c.rides[m];
+ if(!r){const first=!Object.keys(c.rides).length;/* the ride you already had needs some love; one fresh off the lot is spotless */
+  r=c.rides[m]={n:'',b:0,cl:first?45:100,tu:first?60:100,t:Date.now(),u:0,deals:0,w:0,tn:0,esc:0,since:Date.now(),day:{d:''}};}
+ return r;}
+const careLv=r=>{let l=1;for(let i=1;i<CARE_LV.length;i++)if(r.b>=CARE_LV[i])l=i+1;return l;};
+const careWax=r=>{const l=careLv(r);return l>=9?.5:l>=3?.75:1;};
+function careAge(r){const now=Date.now(),h=(now-r.t)/3.6e6;r.t=now;if(h>0&&r.cl>30)r.cl=Math.max(30,r.cl-1.5*h*careWax(r));}/* dust settles in real time, but only down to 30 */
+const careLabel=r=>r.n||'YOUR RIDE';
+const careClean=()=>careRide().cl>=70,careTuned=()=>careRide().tu>=70;
+const carePay=()=>careClean()?(careLv(careRide())>=8?1.08:1.05):1;
+const careDmg=()=>careLv(careRide())>=6?.95:1;
+
+function stats(){const e=S.eq,tn=careTuned()?1.04:1;const hp=150+[0,40,90,160][e.engine]+[0,60,130,200][e.turbo]+[0,120,180][e.super];
  const ub=5*(e.engine+e.turbo+e.super+e.nitro+e.armor+e.grip),hand=e.grip+[0,.35,.7][e.spoiler||0];
- return{hp,maxS:(28+hp*.075)*dmS(e,'s'),accel:(8+hp*.045)*dmS(e,'a')*((DREAM[e.model]||{}).bk?BK_ACC[e.bkpipe|0]:1),grip:(1+.15*e.grip)*dmS(e,'g'),brake:38+10*e.grip,ntank:[0,4,8][e.nitro],cap:Math.round(([20,40,80,140,220][e.trunk]+ub)*dmS(e,'capM'))+(e.model===3?20:0)+((DREAM[e.model]||{}).cap||0)+((DREAM[e.model]||{}).bk?BK_BAGS[e.bkbags|0]:0),ub,hand:Math.max(0,hand+((DREAM[e.model]||{}).h||0)+((DREAM[e.model]||{}).bk&&e.bkbars===2?.35:0))};}
+ return{hp,maxS:(28+hp*.075)*dmS(e,'s')*tn,accel:(8+hp*.045)*tn*dmS(e,'a')*((DREAM[e.model]||{}).bk?BK_ACC[e.bkpipe|0]:1),grip:(1+.15*e.grip)*dmS(e,'g'),brake:38+10*e.grip,ntank:[0,4,8][e.nitro],cap:Math.round(([20,40,80,140,220][e.trunk]+ub)*dmS(e,'capM'))+(e.model===3?20:0)+((DREAM[e.model]||{}).cap||0)+((DREAM[e.model]||{}).bk?BK_BAGS[e.bkbags|0]:0),ub,hand:Math.max(0,hand+((DREAM[e.model]||{}).h||0)+((DREAM[e.model]||{}).bk&&e.bkbars===2?.35:0))};}
 const invTotal=()=>PRODUCTS.reduce((s,p)=>s+S.inv[p.id],0);
 
 /* ================= CITIES ================= */
@@ -7809,7 +7850,7 @@ function showDeal(){const c=curDeal;const have=S.inv[c.p.id];const ct=turfAt(c.x
  $('dtext').innerHTML=`Wants <span style="color:${c.p.color}">${c.qty}× ${c.p.name}</span> · pays <em>$${payout(c).toLocaleString()}</em>`;
  const ok=have>=c.qty;$('dsell').disabled=!ok;$('dsell').textContent=ok?'SELL':(c.king?`NEEDS ${c.qty}+ · YOU HAVE ${have|0}`:have?`NEED ${c.qty-have} MORE`:`NO ${c.p.name.toUpperCase()}`);
  $('deal').classList.remove('hidden');if(NARR&&ok)NARR.say(`${c.qty} ${c.p.name}, ${payout(c)} dollars.`,'deal');}
-const payout=c=>{let v=c.price*escPay();v*=rideD().pay||1;if(S.eq.crew===2)v*=1.15;if(inHZ(c.x,c.z))v*=3;const t=turfAt(c.x,c.z);if(t&&ownedTurf(t.id))v*=1.25;return Math.round(v/5)*5;};
+const payout=c=>{let v=c.price*escPay();v*=(rideD().pay||1)*carePay();if(S.eq.crew===2)v*=1.15;if(inHZ(c.x,c.z))v*=3;const t=turfAt(c.x,c.z);if(t&&ownedTurf(t.id))v*=1.25;return Math.round(v/5)*5;};
 function doSell(){const c=curDeal;if(!c||S.inv[c.p.id]<c.qty)return;const pay=chDealPay(payout(c),c);S.inv[c.p.id]-=c.qty;
  if(!c.king){if(S.runIn==null)S.runIn=RUN_EVERY[0]+((rnd()*(RUN_EVERY[1]-RUN_EVERY[0]+1))|0);if(--S.runIn<=0){S.runIn=RUN_EVERY[0]+((rnd()*(RUN_EVERY[1]-RUN_EVERY[0]+1))|0);startRunner(c,pay);return;}}S.cash+=pay;S.earned+=pay;S.deals++;escDeal();
  heat=clamp(heat+c.p.heat*(c.king?4:c.qty)*(c.s.type==='Bus Stop'?1.3:1)*(S.eq.crew===1?.75:1)*(S.eq.model===4?.75:1)*(rideD().heat||1)*escHeat(),0,100);
@@ -8184,7 +8225,7 @@ function addRep(n){S.rep+=n;S.repTotal+=n;}
 function rollJobs(){const d=today();if(S.jobs.day===d&&S.jobs.list.length)return;let h=0;for(const c of d)h=(h*31+c.charCodeAt(0))|0;const rr=mulberry32(h);
  const pool=MPOOL.filter(m=>(!m.turf||S.turfs.length)&&(!m.boat||S.boat>=0)).slice();const list=[];while(list.length<3&&pool.length){const i=(rr()*pool.length)|0;list.push({id:pool[i].id,prog:0,done:false,claimed:false});pool.splice(i,1);}
  S.jobs={day:d,list};save();}
-function track(ev,n){if(!S.jobs||S.jobs.day!==today())rollJobs();let ch=false;for(const j of S.jobs.list){const m=MMAP[j.id];if(!m||m.ev!==ev||j.done)continue;
+function track(ev,n){careTrack(ev);if(!S.jobs||S.jobs.day!==today())rollJobs();let ch=false;for(const j of S.jobs.list){const m=MMAP[j.id];if(!m||m.ev!==ev||j.done)continue;
   const before=j.prog;j.prog=m.max?Math.max(j.prog,n):j.prog+n;if(j.prog>=m.n){j.prog=m.n;j.done=true;toast(`📋 JOB DONE: ${m.t.replace('{n}',m.n.toLocaleString())} · claim in JOBS`,'#ffd27a');beep(990,.15,'square',.06);}
   if(Math.floor(before)!==Math.floor(j.prog))ch=true;}
  if(ch&&panelMode==='jobs')renderPanel();}
@@ -8644,7 +8685,7 @@ function hud(dt){hudT-=dt;if(hudT>0)return;hudT=.1;const st=stats(),$=$h;
  $('nwrap').style.display=st.ntank?'block':'none';$('nitro').style.width=(st.ntank?car.nitro/st.ntank*100:0)+'%';$('nbtn').style.display=st.ntank?'':'none';$('fbtn').style.display=S.gun?'':'none';$('hopbtn').style.display=S.eq.model===6&&!seaMode?'':'none';
  $('carhp').style.width=(seaMode?Math.max(0,seaMode.hp/seaMode.maxhp*100):carHP)+'%';$('carhp').style.background=carHP>60?'#5dff9a':carHP>30?'#ffb300':'#ff1744';
  $('turfBtn').classList.toggle('hidden',!S.turfs.length||!!panelMode);$('jobsBtn').classList.toggle('hidden',!!panelMode);
- $('repline').textContent='⭐ '+S.rep+' Rep';
+ $('repline').textContent='⭐ '+S.rep+' Rep';{const r=careRide();$('careline').textContent=`❤️ ${r.n||'My Ride'} ${r.cl<40?'🧽':''}${r.tu<40?'🔧':''}`;}
  if(raid){const ws=(workerMeshes[raid.t.id]||[]).length;$('turfline').innerHTML=`<span style="color:#ff5c7a">⚠ RAID ${raid.t.name}: crew ${ws} vs ${raid.raiders.length}${!ws?` · ${Math.max(0,Math.ceil(25-raid.lose))}s`:''}</span>`;}
  else if(seaMode){const d=seaMode.phase==='out'?dist(car,islePier(seaMode.isle||0)):dist(car,SEA0);$('turfline').textContent=`⛵ ${seaMode.phase==='out'?ISLES[seaMode.isle||0].n:'Home Dock'} ${Math.round(d)}m · Hull ${Math.max(0,Math.round(seaMode.hp/seaMode.maxhp*100))}%`;}
  else $('turfline').textContent=`🏙 ${CITY.name} · Turf ${S.turfs.length}/${TURFS.length}`+(chTaxPct()?` · 💸 -${chTaxPct()}%`:'');
@@ -8733,7 +8774,7 @@ function updateCar(dt){const st=stats();const fwd=keys.up,back=keys.down;const s
  const yaw=clamp(car.speed*Math.tan(car.steer)/2.8,-yawMax,yawMax);
  car.heading+=yaw*dt;car.heading=wrapA(car.heading);
  car.x+=Math.sin(car.heading)*car.speed*dt;car.z+=Math.cos(car.heading)*car.speed*dt;
- const lost=resolve(car,1.7);if(lost>8){shake=Math.min(1,lost/30);beep(90,.25,'sawtooth',.08);}
+ const lost=resolve(car,1.7);careDrive(sp*dt);if(lost>8){careHit();shake=Math.min(1,lost/30);beep(90,.25,'sawtooth',.08);}
  car.boost=boosting;}
 let hopY=0,hopV=0,hopLatch=false,hydT=0,hydLast=0;
 function hydro(ud,dt){const bg=ud.hyd,now=performance.now()/1000,rd=Math.min(.1,hydLast?now-hydLast:0);hydLast=now;
@@ -9531,11 +9572,169 @@ function boxInit(g){const arm=S.eq.armor||0;g.me={hp:100+8*arm,max:100+8*arm,st:
   else if(g.T<4&&!g.done){x.font='700 13px system-ui';x.fillStyle='#dfe6ff';x.shadowColor='#000';x.shadowBlur=6;x.fillText('When he flashes red: BLOCK or DODGE',cx,h*.24);x.fillText('A clean dodge = double-damage counter',cx,h*.24+18);x.shadowBlur=0;}
   chBanner(x,w,h,g);};}
 
-function loop(t){requestAnimationFrame(loop);if(CHG&&CHG.ext){last=t;return;}try{padPoll();}catch(e){}if(SHD)SHD.frame(t);const cap=panelMode?(TOUCHQ?10:20):TOUCHQ?(Q===1?30:Q===2?40:55):0;if(cap&&t-last<1000/cap-3)return;const dt=Math.min(.066,(t-last)/1000);last=t;mapF++;if(mapF%10===0)fitView();
+/* ================= MY RIDE: bond, wash, tune-up and what shows on the car ================= */
+MPOOL.push({id:'wash',t:'Wash your ride {n} time',n:1,ev:'wash',cash:1500,rep:10});MMAP.wash=MPOOL[MPOOL.length-1];
+TABS.unshift(['mine','❤️ MY RIDE']);
+function careDay(r){const d=today();if(r.day.d!==d)r.day={d,w:0,t:0,dr:0,de:0};return r.day;}
+let careUpMsg='';
+function careBond(n){const r=careRide(),a=careLv(r);r.b+=n;const b=careLv(r);if(b<=a)return;
+ let cash=0;for(let l=a+1;l<=b;l++)cash+=l*1000;S.cash+=cash;careUpMsg=`BOND LEVEL ${b} · ${CARE_RW[b-1]} · +$${cash.toLocaleString()}`;
+ cashSound();setTimeout(()=>toast(`❤️ ${careLabel(r)} · LEVEL ${b}: ${CARE_RW[b-1]}`,'#ff8fb8'),900);careDress();save();}
+/* first wash or tune-up of the day keeps the care streak going; every 7th day in a row pays a gift */
+function careStreak(){const s=S.care.st,d=today();if(s.last===d)return'';const gap=s.last?dayNum(d)-dayNum(s.last):99;s.n=gap===1?s.n+1:1;s.last=d;
+ careBond(Math.min(7,s.n)*2);if(s.n%7===0){S.cash+=10000;addRep(25);return`7 days in a row! +$10,000 · +⭐ 25 Rep`;}return s.n>1?`${s.n} days in a row`:'';}
+function careDrive(u){const r=careRide(),D=careDay(r);if(!(u>0))return;r.u+=u;const c0=r.cl,t0=r.tu;r.cl=Math.max(0,r.cl-u/900*careWax(r));r.tu=Math.max(0,r.tu-u/1100);
+ if(D.dr<20){const b=D.dr;D.dr=Math.min(20,D.dr+u/1800);if(Math.floor(D.dr)>Math.floor(b))careBond(1);}/* 1 bond a mile, up to 20 a day */
+ if(c0>=40&&r.cl<40)toast(`🧽 ${careLabel(r)} needs a wash · hit the Garage`,'#9eefff');else if(t0>=40&&r.tu<40)toast(`🔧 ${careLabel(r)} needs a tune-up · hit the Garage`,'#ffd27a');}
+function careHit(){const r=careRide();r.tu=Math.max(0,r.tu-1.5);}
+function careTrack(ev){if(seaMode||heliMode)return;const r=careRide(),D=careDay(r);if(ev==='deal'){r.deals++;if(D.de<15){D.de++;careBond(1);}}else if(ev==='escape'){r.esc++;careBond(2);}}
+function careSay(r){const l=careLv(r),pick=a=>a[(dayNum(today())+(S.eq.model|0)+(r.w|0))%a.length];
+ if(!r.n)return'“You drive me every day and still haven’t given me a name.”';
+ if(r.cl<35)return pick(['“People keep writing WASH ME on my back window.”','“I’m wearing half the city right now.”','“We can’t pull up looking like this.”']);
+ if(r.tu<35)return pick(['“You hear that rattle? That’s me asking nicely.”','“I’m running on three good ideas and a loose belt.”']);
+ if(r.cl>=90&&r.tu>=90)return pick(l>=8?['“Whole city knows us now.”','“Remember when nobody knew our name?”','“They don’t make them like us anymore.”']:l>=4?['“Me and you, whole city. Let’s ride.”','“They only looking because you take care of me.”','“Say the word. I’m already warm.”']:['“Now that’s what I’m talking about.”','“I can see your face in my hood.”','“Go on, drive past somebody we know.”']);
+ return pick(['“I’m good. Could be shinier though.”','“Where we headed today?”','“Keep me clean and I’ll keep you paid.”']);}
+
+/* ---- what shows on the car: road dirt that wipes off where you scrub, foam, the name plate, bond glow and sparkle ---- */
+const CTX_W=8,careData=new Uint8Array(CTX_W*2*4),careTex=new THREE.DataTexture(careData,CTX_W,2,THREE.RGBAFormat);careTex.minFilter=careTex.magFilter=THREE.LinearFilter;careTex.needsUpdate=true;
+const careSolid=new THREE.MeshBasicMaterial({side:THREE.DoubleSide}),careBox=new THREE.Box3(new THREE.Vector3(-1,0,-2.4),new THREE.Vector3(1,1.6,2.4));
+const careU={careMap:{value:careTex},careInv:{value:new THREE.Matrix4()},careSpan:{value:new THREE.Vector2(-2.4,4.8)}},careD=new Float32Array(16),careF=new Float32Array(16);
+function careShader(sh){sh.uniforms.careMap=careU.careMap;sh.uniforms.careInv=careU.careInv;sh.uniforms.careSpan=careU.careSpan;
+ sh.vertexShader='varying vec3 vCare;uniform mat4 careInv;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvCare=(careInv*(modelMatrix*vec4(transformed,1.))).xyz;');
+ sh.fragmentShader=`varying vec3 vCare;uniform sampler2D careMap;uniform vec2 careSpan;
+float cH(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float cN(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(cH(i),cH(i+vec3(1,0,0)),f.x),mix(cH(i+vec3(0,1,0)),cH(i+vec3(1,1,0)),f.x),f.y),mix(mix(cH(i+vec3(0,0,1)),cH(i+vec3(1,0,1)),f.x),mix(cH(i+vec3(0,1,1)),cH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+`+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+ vec2 cS=texture2D(careMap,vec2((vCare.z-careSpan.x)/careSpan.y,.5+clamp(vCare.x,-1.,1.)*.25)).rg;vec3 cP=vCare+20.;
+ float cG=cN(cP*2.3)*.6+cN(cP*9.)*.4,careK=clamp(cS.r*(.55+1.1*smoothstep(1.4,.2,vCare.y))*(.3+1.4*cG),0.,.9);
+ float careW=cS.g*smoothstep(.22,.62,cN(cP*3.1)*.6+cN(cP*7.3)*.4)*.92;
+ diffuseColor.rgb=mix(mix(diffuseColor.rgb,vec3(.42,.33,.22),careK),vec3(.93,.97,1.),careW);careK=max(careK,careW);`)
+ .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.95,careK);').replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-careK;')
+ .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance*=1.-careK;');}
+function careTexPut(){for(let i=0;i<16;i++){careData[i*4]=careD[i]*255;careData[i*4+1]=careF[i]*255;}careTex.needsUpdate=true;}
+let careShown=-1;
+function careDirt(){if(careMode==='wash')return;const v=1-careRide().cl/100;if(Math.abs(v-careShown)<.008)return;careShown=v;careD.fill(v);careF.fill(0);careTexPut();}
+let carePlate=null,careGlow=null,careStar=null;
+function carePlateTex(r){const l=careLv(r),c=document.createElement('canvas');c.width=256;c.height=96;const x=c.getContext('2d');
+ const st=l>=10?['#ffe08a','#b8860b','#2a1a00','#fff3c0']:l>=7?['#f4f8ff','#8d99ab','#10141c','#ffffff']:l>=2?['#1c1c22','#08080a','#f2f2f2','#7a7f8c']:['#ffffff','#dfe6f0','#12306b','#12306b'];
+ const g=x.createLinearGradient(0,0,0,96);g.addColorStop(0,st[0]);g.addColorStop(1,st[1]);x.fillStyle=g;x.fillRect(0,0,256,96);x.strokeStyle=st[3];x.lineWidth=6;x.strokeRect(6,6,244,84);
+ x.fillStyle=st[2];x.textAlign='center';x.textBaseline='middle';x.font='bold 13px Arial';x.fillText(l>=10?'★ LEGEND ★':'STREET HUSTLE',128,20);
+ const t=r.n||'SHG';let s=56;do{x.font=`900 ${s}px Impact,"Arial Black",Arial`;s-=2;}while(x.measureText(t).width>222&&s>18);x.fillText(t,128,58);
+ const tx=new THREE.CanvasTexture(c);tx.anisotropy=4;return tx;}
+/* dress the current ride; runs after every rebuild (new paint, new body) and on level-ups or a new name */
+function careDress(){if(!carModel)return;const r=careRide(),l=careLv(r);
+ if(!carModel.userData.care){carModel.userData.care=1;const seen=new Map();
+  const fix=m=>{if(!m||m===SHADOW||m.transparent||!(m.isMeshStandardMaterial||m.isMeshLambertMaterial))return m;let q=seen.get(m);if(!q){q=m;if(m.userData.keep||HASCARS&&carModelShared(m)){q=m.clone();q.userData={};}q.onBeforeCompile=careShader;q.needsUpdate=true;seen.set(m,q);}return q;};
+  carModel.traverse(o=>{if(o.isMesh&&!o.isSkinnedMesh)o.material=Array.isArray(o.material)?o.material.map(fix):fix(o.material);});}
+ for(const o of[carePlate,careGlow,careStar])if(o){if(o.parent)o.parent.remove(o);if(o.geometry)o.geometry.dispose();if(o.material.map&&o.material.map!==GLOWTEX)o.material.map.dispose();o.material.dispose();}carePlate=careGlow=careStar=null;
+ careSize();
+ /* plate: find the back of whatever body this is, so it sits right on every ride */
+ carRoot.updateMatrixWorld(true);const q=new THREE.Raycaster(),bk=onBike(),hd=new THREE.Vector3(0,0,1).transformDirection(carModel.matrixWorld),solid=[],tmp=[];let hit=null;
+ carModel.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.visible||(o.material&&o.material.transparent))return;const a=o.geometry.attributes.position;if(!a.normalized){solid.push(o);return;}
+  /* the packed car models store positions as small integers, which r128's raycaster can't read: test an unpacked copy */
+  const n=a.count,f=new Float32Array(n*3),K={Int8Array:127,Uint8Array:255,Int16Array:32767,Uint16Array:65535}[(a.array||a.data.array).constructor.name]||1;for(let i=0;i<n;i++){f[i*3]=a.getX(i)/K;f[i*3+1]=a.getY(i)/K;f[i*3+2]=a.getZ(i)/K;}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(f,3));g.setIndex(o.geometry.index);const m=new THREE.Mesh(g,careSolid);m.matrixWorld.copy(o.matrixWorld);solid.push(m);tmp.push(g);});
+ for(const y of bk?[.72,.6,.85]:[.62,.72,.54,.82,.95]){q.set(carModel.localToWorld(new THREE.Vector3(.037,y,-7)/* just off centre: bodies have a seam at x=0 */),hd);const h=q.intersectObjects(solid,false)[0];
+  if(h){const p=carModel.worldToLocal(h.point.clone());if(!hit||p.z<hit.z-.12)hit=p;}}
+ tmp.forEach(g=>g.dispose());
+ if(hit){const w=bk?.42:.92;carePlate=new THREE.Mesh(new THREE.PlaneGeometry(w,w*.375),new THREE.MeshBasicMaterial({map:carePlateTex(r)}));carePlate.position.set(0,hit.y,hit.z-.03);carePlate.rotation.y=Math.PI;carModel.add(carePlate);
+  const H=carModel.userData.hyd;if(H&&H.attach){carModel.updateMatrixWorld(true);H.attach(carePlate);}}
+ if(l>=5){careGlow=new THREE.Mesh(new THREE.PlaneGeometry(bk?2.6:4.6,bk?4.4:7.4),new THREE.MeshBasicMaterial({map:GLOWTEX,color:S.eq.neon?NEONS[S.eq.neon].hex:MYCOL,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));careGlow.rotation.x=-Math.PI/2;careGlow.position.y=.075;carModel.add(careGlow);}
+ {const n=16,p=new Float32Array(n*3);for(let i=0;i<n;i++){const a=i/n*6.283;p[i*3]=Math.cos(a)*(bk?.5:1.1);p[i*3+1]=.5+((i*7)%n)/n*1.1;p[i*3+2]=Math.sin(a)*(bk?1.1:2.4);}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));careStar=new THREE.Points(g,new THREE.PointsMaterial({map:careStarT,color:l>=10?0xffd54f:0xffffff,size:.42,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending}));careStar.visible=false;carModel.add(careStar);}
+ careShown=-1;careDirt();}
+/* real size of this body, so washing works the same on a moped and a box truck */
+function careSize(){carRoot.updateMatrixWorld(true);const inv=new THREE.Matrix4().copy(carModel.matrixWorld).invert(),M=new THREE.Matrix4(),B=new THREE.Box3(),A=new THREE.Box3();
+ carModel.traverse(o=>{if(!o.isMesh||o.isSkinnedMesh||!o.visible||(o.material&&o.material.transparent))return;const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();A.union(B.copy(g.boundingBox).applyMatrix4(M.multiplyMatrices(inv,o.matrixWorld)));});
+ if(A.isEmpty())return;careBox.copy(A);careU.careSpan.value.set(A.min.z,A.max.z-A.min.z);}
+const careZ=q=>careBox.min.z+(q+.5)/CTX_W*(careBox.max.z-careBox.min.z);
+const carShared=new Set();if(HASCARS)for(const k in MODELS.cars)MODELS.cars[k].traverse(o=>{if(o.isMesh)(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>carShared.add(m));});
+function carModelShared(m){return carShared.has(m);}
+const careStarT=(function(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,14);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
+ x.fillStyle='#fff';for(const v of[0,1]){x.save();x.translate(32,32);x.rotate(v*Math.PI/2);x.beginPath();x.moveTo(-30,0);x.lineTo(0,-2.4);x.lineTo(30,0);x.lineTo(0,2.4);x.fill();x.restore();}return new THREE.CanvasTexture(c);})();
+{const _dc=damageCar;damageCar=function(d){_dc(d*careDmg());};}/* loyal rides take a little less */
+let careMode='',careLit=0,careShine=0,careHello=0,careAgeT=0;
+{const _rb=rebuildCar;rebuildCar=function(){_rb();careAge(careRide());careDress();};}
+function careFrame(dt,t){carRoot.updateMatrix();careU.careInv.value.copy(carRoot.matrix).invert();
+ careAgeT-=dt;if(careAgeT<=0){careAgeT=30;careAge(careRide());}careDirt();
+ if(careGlow)careGlow.material.opacity=.45+.4*Math.sin(t/620);
+ if(careStar){careShine=Math.max(0,careShine-dt);const gold=careLv(careRide())>=10&&careRide().cl>=70,k=careShine>0?Math.min(1,careShine):gold?.55:0;careStar.visible=k>0;if(k){careStar.material.opacity=k*(.55+.45*Math.sin(t/170));careStar.rotation.y=t/2600;}}
+ if(careHello>0){careHello-=dt;headL.intensity=careHello>0&&Math.sin(careHello*16)>0?5:2;}
+ if(careMode){const a=careAz-car.heading;headL.position.set(Math.sin(a)*7,4.6,Math.cos(a)*7);headT.position.set(0,.5,0);headL.intensity=1.7;careLit=1;}else if(careLit){careLit=0;headL.position.set(0,1.1,2.3);headT.position.set(0,0,20);headL.intensity=2;}
+ if(careMode==='wash')careWashFrame(dt);if(careMode==='tune')careTuneFrame(t);}
+
+/* ---- the garage tab ---- */
+const careMeter=(ic,n,v,good)=>`<div class="cm"><span>${ic} ${n}</span><div class="mbar"><i style="width:${Math.round(v)}%;background:${v>=70?'#5dff9a':v>=40?'#ffb300':'#ff5c7a'}"></i></div><small>${v>=70?good:v>=40?'Getting there':'Needs love'}</small></div>`;
+function careTab(){const r=careRide(),D=careDay(r),l=careLv(r),lo=CARE_LV[l-1],hi=CARE_LV[l],s=S.care.st,live=s.last&&dayNum(today())-dayNum(s.last)<=1?s.n:0,k=live?((live-1)%7)+1:0;
+ const pct=l>=10?100:(r.b-lo)/(hi-lo)*100,lv8=l>=8?8:5;
+ return`<div class="careCard"><div class="cn">${careLabel(r)}</div><div class="ct">❤️ Level ${l} · ${CARE_T[l-1]}</div><div class="mbar bond"><i style="width:${pct}%"></i></div><small>${l>=10?'Max bond. A true legend.':`${Math.ceil(hi-r.b)} bond to Level ${l+1}: ${CARE_RW[l]}`}</small><p class="cq">${careSay(r)}</p></div>
+ <div class="cb" style="margin-bottom:12px"><button class="claim" data-care="wash" ${r.cl>=97?'disabled':''}>${r.cl>=97?'SPOTLESS ✓':'🧽 WASH'+(D.w?'':' · +20 ❤️')}</button><button class="claim" data-care="tune" ${r.tu>=97?'disabled':''}>${r.tu>=97?'DIALED IN ✓':'🔧 TUNE UP'+(D.t?'':' · +20 ❤️')}</button></div>
+ <div class="sec">${careMeter('🧽','Shine',r.cl,`+${lv8}% deal pay`)}${careMeter('🔧','Tune',r.tu,'+4% speed and launch')}</div>
+ <div class="sec"><h4>Care streak · ${live||0} day${live===1?'':'s'}</h4><div class="days">${[1,2,3,4,5,6,7].map(i=>`<span class="${i<=k?'on':''}">${i===7?'🎁':'D'+i}</span>`).join('')}</div><p class="note">Wash or tune up once a day. Every 7th day in a row: <b>$10,000 + ⭐ 25 Rep</b>.</p></div>
+ <div class="sec"><h4>${r.n?'Rename':'Name your ride · +10 ❤️'}</h4><div class="cnr"><input id="careNm" class="inp" maxlength="10" placeholder="BIG RED" autocomplete="off" spellcheck="false" aria-label="Name for your ride" value="${r.n.replace(/'/g,'&#39;')}"><button class="claim" data-care="name">PUT IT ON THE PLATE</button></div></div>
+ <div class="sec"><h4>Your story together</h4><div class="cs"><span><b>${(r.u/1800).toFixed(r.u<18000?1:0)}</b>miles</span><span><b>${r.deals.toLocaleString()}</b>deals</span><span><b>${r.esc.toLocaleString()}</b>getaways</span><span><b>${r.w.toLocaleString()}</b>washes</span></div></div>
+ <div class="sec"><h4>Bond rewards</h4>${CARE_RW.map((w,i)=>`<div class="cr2 ${i<l?'got':''}"><b>${i<l?'✓':i+1}</b><span>${w}</span></div>`).join('')}<p class="note">Bond grows when you wash, tune up, drive and close deals. Every ride you own keeps its own name, bond and story. Bond never goes down.</p></div>`;}
+{const _rp3=renderPanel;renderPanel=function(){if(panelMode==='garage'&&gTab==='mine'){$('ptitle').textContent='GARAGE';$('ptabs').innerHTML=TABS.map(([k,n])=>`<button data-t="${k}" class="${gTab===k?'on':''}">${n}</button>`).join('');$('pstats').innerHTML=statChips();$('pbody').innerHTML=careTab();return;}return _rp3.apply(this,arguments);};
+ let seen='';const _op=openPanel;openPanel=function(m){if(m==='garage'&&seen!==today()&&S.tut>=9){seen=today();if(S.care.st.last!==seen)gTab='mine';}return _op.apply(this,arguments);};}
+$('pbody').addEventListener('click',e=>{const b=e.target.closest('[data-care]');if(!b||b.disabled)return;e.stopImmediatePropagation();const k=b.dataset.care;
+ if(k==='name'){const r=careRide(),n=careName($('careNm').value);if(!n){toast('Type a name first (letters and numbers)','#ff5c7a');return;}const first=!r.n;r.n=n;if(first)careBond(10);careDress();save();cashSound();toast(`${n}. That's a good name.`,'#ff8fb8');renderPanel();return;}
+ careOpen(k);},true);
+
+/* ---- hands-on care: scrub the car itself, or stop the needle in the green ---- */
+let careSide=1,careAz=0,careWashT=0,careSudT=0,careTI=0,careTS=0,careTQ=0,careTHold=0,careLast=null;const careSuds=[],careV=new THREE.Vector3(),careRay=new THREE.Raycaster();
+function careView(){/* stand where no building is in the way */const T=Math.tan(25*Math.PI/180);careDist=clamp((careBox.max.z-careBox.min.z+.7)/(2*T*Math.min(camera.aspect,1.5)),onBike()?4.2:6.2,13);let best=-1;
+ for(const a of[.35,-.35,.7,-.7,0]){const w=car.heading+careSide*Math.PI/2+a*careSide,c=camClear(car.x,car.z,Math.sin(w),Math.cos(w),careDist);if(c>best+.3){best=c;careAz=w;careCl=c;}}}
+let careDist=8,careCl=8;
+function careOpen(k){const r=careRide();initAudio();careUpMsg='';careMode=k;careLast=null;$('panel').classList.add('hidden');document.body.classList.add('caring');$('careOv').classList.remove('hidden');$('careOv').classList.toggle('tune',k==='tune');$('careX').classList.remove('hidden');
+ careSide=1;careView();
+ if(k==='wash'){const v=Math.max(.35,1-r.cl/100);careD.fill(v);careF.fill(0);careTexPut();careStart=v;$('careT').textContent='WASH '+careLabel(r);$('careM').textContent='Scrub the dirt off with your finger or mouse';$('careGo').textContent='🧽 SCRUB';}
+ else{careTS=0;careTQ=0;careTHold=0;careTuneNext();$('careT').textContent='TUNE UP '+careLabel(r);$('careGo').textContent='LOCK IT IN';}
+ $('careBar').style.width='0';}
+let careStart=1;
+function careClose(){for(const s of careSuds){scene.remove(s);s.material.dispose();}careSuds.length=0;careMode='';careShown=-1;careDirt();$('careOv').classList.add('hidden');document.body.classList.remove('caring');if(panelMode){$('panel').classList.remove('hidden');renderPanel();}save();}
+function careBin(z,amt){const i=clamp(Math.floor((z-careBox.min.z)/(careBox.max.z-careBox.min.z)*CTX_W),0,CTX_W-1),w=careSide>0?1:0;/* always the side facing you */
+ for(let d=-1;d<=1;d++){const j=i+d;if(j<0||j>=CTX_W)continue;const q=w*CTX_W+j,a=amt*(d?.4:1);careD[q]=Math.max(0,careD[q]-a*careStart);careF[q]=Math.min(1,careF[q]+a*4);}}
+function careSud(p){let s=careSuds.length<26?null:careSuds.shift();if(!s){s=new THREE.Sprite(new THREE.SpriteMaterial({map:GLOWTEX,color:0xf4fbff,transparent:true,depthWrite:false}));scene.add(s);}
+ s.position.set(p.x+(rnd()-.5)*.3,p.y+(rnd()-.5)*.25,p.z+(rnd()-.5)*.3);s.userData.l=1;s.userData.s=.25+rnd()*.35;careSuds.push(s);}
+function careScrub(e){if(careMode!=='wash')return;const b=renderer.domElement.getBoundingClientRect(),X=(e.clientX-b.left)/b.width*2-1,Y=1-(e.clientY-b.top)/b.height*2,px=careLast?Math.hypot(e.clientX-careLast[0],e.clientY-careLast[1]):0;careLast=[e.clientX,e.clientY];
+ careRay.setFromCamera({x:X,y:Y},camera);careRay.ray.applyMatrix4(careU.careInv.value);if(!careRay.ray.intersectBox(careBox,careV))return;
+ careBin(careV.z,Math.min(px,90)/Math.min(innerWidth,900)*1.9);if(px>2){carRoot.localToWorld(careV);careSud(careV);if(careSudT<=0){careSudT=.13;beep(620+rnd()*380,.05,'sine',.018);}}}
+function careWashFrame(dt){careSudT-=dt;let L=0,R2=0;for(let i=0;i<16;i++){careF[i]=Math.max(0,careF[i]-dt*.35);i<CTX_W?L+=careD[i]:R2+=careD[i];}careTexPut();
+ for(let i=careSuds.length-1;i>=0;i--){const s=careSuds[i];s.userData.l-=dt*.9;s.position.y-=dt*.25;s.material.opacity=Math.max(0,s.userData.l)*.9;s.scale.setScalar(s.userData.s*(1.5-s.userData.l*.5));if(s.userData.l<=0){scene.remove(s);s.material.dispose();careSuds.splice(i,1);}}
+ const tot=CTX_W*careStart,mine=(careSide>0?R2:L)/tot,oth=(careSide>0?L:R2)/tot;$('careBar').style.width=Math.min(100,(2-L/tot-R2/tot)/1.84*100)+'%';
+ if(mine<.08){if(oth<.08)careDone();else{careSide*=-1;careView();careLast=null;$('careM').textContent='Now the other side';beep(780,.1,'square',.04);}}}
+/* buttons work too: keyboard, controller, or anyone who can't drag */
+function careTap(){if(careMode==='done')return careClose();if(careMode==='wash'){let q=-1,m=0;for(let i=0;i<CTX_W;i++){const j=(careSide>0?CTX_W:0)+i;if(careD[j]>m){m=careD[j];q=i;}}if(q<0)return;const z=careZ(q);careBin(z,.75);for(let i=0;i<4;i++)careSud(carRoot.localToWorld(careV.set(careSide>0?careBox.max.x:careBox.min.x,.4+rnd()*.7,z)));beep(700,.06,'sine',.03);return;}
+ if(careMode!=='tune'||careTHold>performance.now())return;const p=careNeedle(performance.now()),d=Math.abs(p-careTC),ok=d<=careTW/2;careTHold=performance.now()+650;careTP=p;careTQ+=ok?1:0;$('careN').style.left=p*100+'%';
+ $('careM').textContent=ok?(d<careTW/6?'PERFECT':'Smooth'):'Close enough, it’ll run';beep(ok?880:240,.16,ok?'square':'sawtooth',.06);revT=.5;careTS++;$('careBar').style.width=careTS/3*100+'%';
+ setTimeout(()=>{if(careMode!=='tune')return;if(careTS>=3)careDone();else careTuneNext();},640);}
+let careTC=.5,careTW=.2,careTP=0,careT0=0;
+function careTuneNext(){careTC=.25+rnd()*.5;careTW=[.26,.2,.15][careTS];careT0=performance.now();const z=$('careZ').style;z.left=(careTC-careTW/2)*100+'%';z.width=careTW*100+'%';$('careM').textContent=['Set the idle: stop the needle in the green','Set the fuel','Set the spark'][careTS];}
+const careNeedle=t=>{const s=((t-careT0)/[1500,1250,1050][Math.min(2,careTS)])%2;return s<1?s:2-s;};
+function careTuneFrame(){if(careTHold<performance.now())$('careN').style.left=careNeedle(performance.now())*100+'%';}
+function careDone(){const r=careRide(),D=careDay(r),k=careMode;let got=0;careMode='done';
+ if(k==='wash'){r.cl=100;r.t=Date.now();r.w++;track('wash',1);if(!D.w){D.w=1;got=20;}careShine=3.5;careD.fill(0);careF.fill(0);careTexPut();careShown=0;for(const s of careSuds)s.userData.l=0;for(const s of careSuds){scene.remove(s);s.material.dispose();}careSuds.length=0;}
+ else{r.tu=[88,92,96,100][careTQ];r.tn++;if(!D.t){D.t=1;got=20;}revT=1.6;careShine=1.2;}
+ if(got)careBond(got);const st=careStreak();cashSound();save();
+ $('careT').textContent=k==='wash'?'SPOTLESS':careTQ===3?'DIALED IN':'TUNED UP';$('careM').textContent=[got?`+${got} ❤️ with ${careLabel(r)}`:'Looking good',st,careUpMsg].filter(Boolean).join(' · ');$('careBar').style.width='100%';$('careGo').textContent='DONE';$('careX').classList.add('hidden');}
+$('careGo').addEventListener('click',careTap);$('careX').addEventListener('click',careClose);
+{const ov=$('careOv');ov.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;careLast=null;careScrub(e);});ov.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')careScrub(e);});for(const n of['pointerup','pointercancel'])ov.addEventListener(n,()=>{careLast=null;});}
+{const _uc=updateCamera;updateCamera=function(dt){if(!careMode)return _uc(dt);const d=Math.max(4,Math.min(careDist,careCl)),k=1-Math.exp(-dt*5);
+ camPos.x+=(car.x+Math.sin(careAz)*d-camPos.x)*k;camPos.y+=(2.1+d*.12-camPos.y)*k;camPos.z+=(car.z+Math.cos(careAz)*d-camPos.z)*k;camera.position.copy(camPos);camera.lookAt(car.x,.75,car.z);camera.fov=lerp(camera.fov,50,clamp(dt*4,0,1));camera.updateProjectionMatrix();};}
+
+/* ---- coming back: the daily pop-up says how your ride is doing and can point you to the Garage ---- */
+{const _cd=checkDaily;checkDaily=function(){const back=_cd(),r=careRide();careAge(r);const on=back&&S.tut>=9;$('dRide').classList.toggle('hidden',!on);
+ if(on){$('dRideT').textContent=`${careLabel(r)} ${r.cl<50?'got dusty waiting on you.':'is ready to roll.'}`;$('dRideQ').textContent=careSay(r);}
+ return back;};}
+$('dRideB').addEventListener('click',()=>{$('dBtn').click();gpsKind='garage';toast('GPS set to the Garage','#00b0ff');});
+$('startBtn').addEventListener('click',()=>{if(careLv(careRide())<4)return;careHello=1.1;setTimeout(()=>beep(440,.12,'square',.07),250);setTimeout(()=>beep(554,.18,'square',.07),430);});
+careAge(careRide());careDress();
+
+function loop(t){requestAnimationFrame(loop);if(CHG&&CHG.ext){last=t;return;}try{padPoll();}catch(e){}if(SHD)SHD.frame(t);const cap=panelMode&&!careMode?(TOUCHQ?10:20):TOUCHQ?(Q===1?30:Q===2?40:55):0;if(cap&&t-last<1000/cap-3)return;const dt=Math.min(.066,(t-last)/1000);last=t;mapF++;if(mapF%10===0)fitView();
  if(running&&!paused&&heliMode){heliStep(dt,t);}
  else if(running&&!paused&&seaMode){updateBoat(dt);updateGuns(dt);updateSea(dt);updateChars(dt);updateMeta(dt);}
  else if(running&&!paused){updateCar(dt);updateGuns(dt);updateGangs(dt);updateRaid(dt);checkCity(dt);updateCustomers(dt);updateRunners(dt);updatePeds(dt,t);updateChars(dt);updateMeta(dt);updateCops(dt,t);crewCover(dt);try{updateRides(dt,t);}catch(e){dErr('rides',e);}updateTraffic(dt);updateHideouts(dt);bzUpdate(dt);if(!paused){zones();dealCheck();}saveT-=dt;if(saveT<=0){saveT=5;save();}}
- if(heliMode)heliVisual(dt,t);else updateCarVisual(running&&!paused?dt:0);bzFrame(dt,t);heliTick(dt,t);updateSnow(dt);if(heliMode)heliCam(dt);else updateCamera(dt);
+ if(heliMode)heliVisual(dt,t);else updateCarVisual(running&&!paused?dt:0);careFrame(dt,t);bzFrame(dt,t);heliTick(dt,t);updateSnow(dt);if(heliMode)heliCam(dt);else updateCamera(dt);
  try{for(const c of customers){c.mk.rotation.y+=dt*2;c.mk.position.y=3.4+Math.sin(t/300+c.ph)*.25;}
  for(const m of MARKERS){m.ring.material.opacity=.6+Math.sin(t/250)*.3;m.lb.position.y=10+Math.sin(t/500)*.4;}}catch(e){dErr('anim',e);}
  hud(dt);raidArrow(t);tutTick(t);if(Q>1||mapF%2===0)drawMap(t);audioTick(t);
