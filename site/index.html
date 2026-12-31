@@ -7986,7 +7986,7 @@ function killGang(gm,how,silent){const b=new THREE.Mesh(boomG,new THREE.MeshBasi
 function captureTurf(t){if(ownedTurf(t.id))return;S.turfs.push(t.id);chClear(t);addRep(10);paintTurf(t);heat=clamp(heat+15,0,100);cashSound();save();
  for(const sp of SPOTS)if(sp.gang)sp.gang=0;S.workers[t.id]=S.workers[t.id]||0;raidT=Math.max(raidT,100);syncWorkers(t);
  toast(`🏴 ${t.name} turf is YOURS · hire workers to hold it (🏴 CREW)`,MYCOL);}
-function damageCar(d){carHP-=d*careDmg()*Math.max(.22,(1-[0,.25,.45,.6][S.eq.armor])*(rideD().dmg||1)*(onBike()?BK_DMG[S.eq.bkguard|0]:1));hurtT=.35;if(carHP<=0)wrecked();}
+function damageCar(d){carHP-=d*Math.max(.22,(1-[0,.25,.45,.6][S.eq.armor])*(rideD().dmg||1)*(onBike()?BK_DMG[S.eq.bkguard|0]:1));hurtT=.35;if(carHP<=0)wrecked();}
 function updateGangs(dt){
  for(const gm of gangs.slice()){
   const d=dist(gm,car);gm.g.rotation.y=Math.atan2(car.x-gm.x,car.z-gm.z);
@@ -9652,6 +9652,7 @@ const carShared=new Set();if(HASCARS)for(const k in MODELS.cars)MODELS.cars[k].t
 function carModelShared(m){return carShared.has(m);}
 const careStarT=(function(){const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const g=x.createRadialGradient(32,32,0,32,32,14);g.addColorStop(0,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,64,64);
  x.fillStyle='#fff';for(const v of[0,1]){x.save();x.translate(32,32);x.rotate(v*Math.PI/2);x.beginPath();x.moveTo(-30,0);x.lineTo(0,-2.4);x.lineTo(30,0);x.lineTo(0,2.4);x.fill();x.restore();}return new THREE.CanvasTexture(c);})();
+{const _dc=damageCar;damageCar=function(d){_dc(d*careDmg());};}/* loyal rides take a little less */
 let careMode='',careLit=0,careShine=0,careHello=0,careAgeT=0;
 {const _rb=rebuildCar;rebuildCar=function(){_rb();careAge(careRide());careDress();};}
 function careFrame(dt,t){carRoot.updateMatrix();careU.careInv.value.copy(carRoot.matrix).invert();
